@@ -41,6 +41,34 @@ class EntradaEstoqueTest extends TestCase
         $this->assertDatabaseHas('materiais', ['id' => $material->id, 'estoque_atual' => 35]);
     }
 
+    public function test_entrada_rejeita_quantidade_fracionada_para_unidade_diferente_de_metro(): void
+    {
+        $material = Material::factory()->create(['unidade' => 'un', 'estoque_atual' => 20]);
+
+        $resposta = $this->actingAs(User::factory()->create())
+            ->post(route('materiais.entrada.store'), [
+                'material_id' => $material->id,
+                'quantidade' => 2.5,
+            ]);
+
+        $resposta->assertSessionHasErrors('quantidade');
+        $this->assertDatabaseHas('materiais', ['id' => $material->id, 'estoque_atual' => 20]);
+    }
+
+    public function test_entrada_aceita_quantidade_fracionada_para_unidade_metro(): void
+    {
+        $material = Material::factory()->create(['unidade' => 'm', 'estoque_atual' => 10]);
+
+        $resposta = $this->actingAs(User::factory()->create())
+            ->post(route('materiais.entrada.store'), [
+                'material_id' => $material->id,
+                'quantidade' => 12.5,
+            ]);
+
+        $resposta->assertRedirect(route('materiais.index'));
+        $this->assertDatabaseHas('materiais', ['id' => $material->id, 'estoque_atual' => 22.5]);
+    }
+
     public function test_entrada_rejeita_material_inexistente(): void
     {
         $resposta = $this->actingAs(User::factory()->create())

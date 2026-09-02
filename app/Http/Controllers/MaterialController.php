@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Material;
+use App\Rules\QuantidadeCompativelComUnidade;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -100,13 +101,15 @@ class MaterialController extends Controller
 
     private function dadosValidados(Request $request): array
     {
+        $unidade = $request->input('unidade');
+
         return $request->validate([
             'nome' => ['required', 'string', 'max:255'],
             'categoria' => ['required', Rule::in(Material::CATEGORIAS)],
             'especificacao' => ['nullable', 'string', 'max:255'],
             'unidade' => ['required', 'string', 'max:20'],
-            'estoque_atual' => ['required', 'numeric', 'min:0'],
-            'estoque_minimo' => ['required', 'numeric', 'min:0'],
+            'estoque_atual' => ['required', 'numeric', 'min:0', new QuantidadeCompativelComUnidade($unidade)],
+            'estoque_minimo' => ['required', 'numeric', 'min:0', new QuantidadeCompativelComUnidade($unidade)],
             'custo_unitario' => ['required', 'numeric', 'min:0'],
             'localizacao' => ['nullable', 'string', 'max:255'],
         ]);

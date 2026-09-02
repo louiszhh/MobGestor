@@ -135,4 +135,21 @@ class MateriaisCadastroTest extends TestCase
         $this->assertDatabaseHas('materiais', ['id' => $material->id, 'localizacao' => 'Depósito B']);
     }
 
+    public function test_cadastro_rejeita_quantidade_fracionada_para_unidade_diferente_de_metro(): void
+    {
+        $resposta = $this->actingAs(User::factory()->create())
+            ->post(route('materiais.store'), $this->dadosValidos(['unidade' => 'un', 'estoque_atual' => 10.5]));
+
+        $resposta->assertSessionHasErrors('estoque_atual');
+        $this->assertDatabaseCount('materiais', 0);
+    }
+
+    public function test_cadastro_aceita_quantidade_fracionada_para_unidade_metro(): void
+    {
+        $resposta = $this->actingAs(User::factory()->create())
+            ->post(route('materiais.store'), $this->dadosValidos(['unidade' => 'm', 'estoque_atual' => 22.5]));
+
+        $resposta->assertRedirect(route('materiais.index'));
+        $this->assertDatabaseHas('materiais', ['unidade' => 'm', 'estoque_atual' => 22.5]);
+    }
 }

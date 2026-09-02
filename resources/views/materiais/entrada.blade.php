@@ -50,6 +50,7 @@
                            value="{{ old('quantidade') }}"
                            class="form-control @error('quantidade') is-invalid @enderror" required>
                     @error('quantidade') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    <div class="form-text" id="dica-unidade"></div>
                 </div>
             </div>
 
@@ -61,13 +62,27 @@
     </div>
 
     <script>
-        // Mostra o estoque atual (somente leitura) do material selecionado.
+        // Mostra o estoque atual (somente leitura) e avisa se a unidade exige
+        // quantidade inteira (so metro aceita fracao, ver RF11-RF14).
         document.getElementById('material_id').addEventListener('change', function () {
             const opcao = this.options[this.selectedIndex];
             const estoqueAtual = opcao.dataset.estoqueAtual ?? '';
             const unidade = opcao.dataset.unidade ?? '';
 
             document.getElementById('estoque_atual_exibicao').value = estoqueAtual !== '' ? estoqueAtual + ' ' + unidade : '';
+
+            const campoQuantidade = document.getElementById('quantidade');
+            const dica = document.getElementById('dica-unidade');
+
+            if (unidade === 'm') {
+                campoQuantidade.step = '0.001';
+                dica.textContent = 'Unidade em metro, aceita valor com fração.';
+            } else if (unidade) {
+                campoQuantidade.step = '1';
+                dica.textContent = 'Unidade ' + unidade + ', quantidade deve ser um número inteiro.';
+            } else {
+                dica.textContent = '';
+            }
         });
     </script>
 @endsection

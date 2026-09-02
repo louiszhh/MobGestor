@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Material;
+use App\Rules\QuantidadeCompativelComUnidade;
 use Illuminate\Http\Request;
 
 // Entrada de estoque para material ja cadastrado (RF11 + RF14 simplificados).
@@ -25,7 +26,10 @@ class EntradaEstoqueController extends Controller
         $material = Material::findOrFail($request->input('material_id'));
 
         $dados = $request->validate([
-            'quantidade' => ['required', 'numeric', 'min:0.001'],
+            'quantidade' => [
+                'required', 'numeric', 'min:0.001',
+                new QuantidadeCompativelComUnidade($material->unidade),
+            ],
         ]);
 
         $material->increment('estoque_atual', $dados['quantidade']);
