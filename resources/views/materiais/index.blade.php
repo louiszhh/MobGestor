@@ -12,6 +12,9 @@
             <a href="{{ route('materiais.entrada.create') }}" class="btn btn-outline-primary d-inline-flex align-items-center gap-2">
                 @include('layouts.partials.icone', ['nome' => 'estoque']) Entrada de material
             </a>
+            <a href="{{ route('materiais.saida.create') }}" class="btn btn-outline-primary d-inline-flex align-items-center gap-2">
+                @include('layouts.partials.icone', ['nome' => 'sair']) Saída de material
+            </a>
             <a href="{{ route('materiais.create') }}" class="btn btn-primary d-inline-flex align-items-center gap-2">
                 @include('layouts.partials.icone', ['nome' => 'mais']) Novo material
             </a>

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\EntradaEstoqueController;
 use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\SaidaEstoqueController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -17,6 +18,10 @@ Route::middleware('auth')->group(function () {
     // antes do resource para nao conflitar com a rota de edicao de materiais.
     Route::get('materiais/entrada', [EntradaEstoqueController::class, 'create'])->name('materiais.entrada.create');
     Route::post('materiais/entrada', [EntradaEstoqueController::class, 'store'])->name('materiais.entrada.store');
+
+    // Saida de estoque (RF12) para material ja cadastrado.
+    Route::get('materiais/saida', [SaidaEstoqueController::class, 'create'])->name('materiais.saida.create');
+    Route::post('materiais/saida', [SaidaEstoqueController::class, 'store'])->name('materiais.saida.store');
 
     // Materiais (RF01 a RF10) - tabela unica, filtrada por categoria.
     Route::resource('materiais', MaterialController::class)
