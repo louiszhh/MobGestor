@@ -1,8 +1,12 @@
 <?php
 
+use App\Http\Controllers\AmbienteController;
+use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\EntradaEstoqueController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\MovimentacaoEstoqueController;
+use App\Http\Controllers\ProjetoController;
+use App\Http\Controllers\ProjetoMaterialController;
 use App\Http\Controllers\SaidaEstoqueController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,4 +35,19 @@ Route::middleware('auth')->group(function () {
     Route::resource('materiais', MaterialController::class)
         ->parameters(['materiais' => 'material'])
         ->except('show');
+
+    // Clientes (RF18).
+    Route::resource('clientes', ClienteController::class)->except('show');
+
+    // Projetos (RF19 a RF24). A etapa 2 do cadastro (ambientes) tem rota propria.
+    Route::get('projetos/{projeto}/ambientes', [ProjetoController::class, 'ambientes'])->name('projetos.ambientes');
+    Route::resource('projetos', ProjetoController::class);
+
+    // Ambientes e materiais sempre no contexto de um projeto.
+    Route::post('projetos/{projeto}/ambientes', [AmbienteController::class, 'store'])->name('projetos.ambientes.store');
+    Route::put('projetos/{projeto}/ambientes/{ambiente}', [AmbienteController::class, 'update'])->name('projetos.ambientes.update');
+    Route::delete('projetos/{projeto}/ambientes/{ambiente}', [AmbienteController::class, 'destroy'])->name('projetos.ambientes.destroy');
+
+    Route::post('projetos/{projeto}/materiais', [ProjetoMaterialController::class, 'store'])->name('projetos.materiais.store');
+    Route::delete('projetos/{projeto}/materiais/{material}', [ProjetoMaterialController::class, 'destroy'])->name('projetos.materiais.destroy');
 });
