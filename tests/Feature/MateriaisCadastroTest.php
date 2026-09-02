@@ -161,4 +161,51 @@ class MateriaisCadastroTest extends TestCase
         $resposta->assertSessionHasErrors('estoque_atual');
         $this->assertDatabaseCount('materiais', 0);
     }
+
+    public function test_cadastra_material_com_codigo(): void
+    {
+        $resposta = $this->actingAs(User::factory()->create())
+            ->post(route('materiais.store'), $this->dadosValidos(['codigo' => '7891000100103']));
+
+        $resposta->assertRedirect(route('materiais.index'));
+        $this->assertDatabaseHas('materiais', ['codigo' => '7891000100103']);
+    }
+
+    public function test_cadastro_rejeita_codigo_ja_usado_por_outro_material(): void
+    {
+        Material::factory()->create(['codigo' => '7891000100103']);
+
+        $resposta = $this->actingAs(User::factory()->create())
+            ->post(route('materiais.store'), $this->dadosValidos([
+                'nome' => 'Outro material',
+                'especificacao' => 'Outra especificacao',
+                'codigo' => '7891000100103',
+            ]));
+
+        $resposta->assertSessionHasErrors('codigo');
+        $this->assertDatabaseCount('materiais', 1);
+    }
+
+    public function test_atualizar_material_mantendo_o_proprio_codigo_nao_e_bloqueado(): void
+    {
+        $material = Material::factory()->create(['codigo' => '7891000100103']);
+
+        $resposta = $this->actingAs(User::factory()->create())
+            ->put(route('materiais.update', $material), $this->dadosValidos([
+                'codigo' => '7891000100103',
+                'localizacao' => 'Depósito B',
+            ]));
+
+        $resposta->assertRedirect(route('materiais.index'));
+        $this->assertDatabaseHas('materiais', ['id' => $material->id, 'localizacao' => 'Depósito B']);
+    }
+
+    public function test_formulario_de_cadastro_preenche_codigo_a_partir_da_query_string(): void
+    {
+        $resposta = $this->actingAs(User::factory()->create())
+            ->get(route('materiais.create', ['codigo' => '7891000100103']));
+
+        $resposta->assertOk();
+        $resposta->assertSee('value="7891000100103"', false);
+    }
 }

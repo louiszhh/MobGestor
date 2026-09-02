@@ -1,4 +1,5 @@
 @php($material = $material ?? null)
+@php($codigoInicial = $codigoInicial ?? null)
 
 @if ($errors->any())
     <div class="alert alert-danger">
@@ -27,13 +28,26 @@
         @error('categoria') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 
-    <div class="col-md-8">
+    <div class="col-md-6">
         <label class="form-label" for="especificacao">Especificação</label>
         <input type="text" id="especificacao" name="especificacao"
                value="{{ old('especificacao', $material?->especificacao) }}"
                class="form-control @error('especificacao') is-invalid @enderror"
                placeholder="ex. 2750x1850, 22mm, 3,5x16mm">
         @error('especificacao') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+
+    <div class="col-md-6">
+        <label class="form-label" for="codigo">Código de barras/QR</label>
+        <div class="input-group">
+            <input type="text" id="codigo" name="codigo"
+                   value="{{ old('codigo', $material?->codigo ?? $codigoInicial) }}"
+                   class="form-control @error('codigo') is-invalid @enderror" placeholder="Opcional">
+            <button type="button" class="btn btn-outline-secondary" data-leitor-codigo data-leitor-alvo="#codigo">
+                @include('layouts.partials.icone', ['nome' => 'scanner']) Ler código
+            </button>
+        </div>
+        @error('codigo') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
     </div>
 
     <div class="col-md-4">

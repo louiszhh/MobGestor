@@ -20,6 +20,7 @@ class MaterialFactory extends Factory
             'nome' => fake()->words(2, true),
             'categoria' => fake()->randomElement(Material::CATEGORIAS),
             'especificacao' => fake()->randomElement(['2750x1850', '22mm', '3,5x16mm', '450mm', null]),
+            'codigo' => null,
             'unidade' => fake()->randomElement(['un', 'm', 'par']),
             'estoque_atual' => $estoqueAtual,
             'estoque_minimo' => fake()->numberBetween(5, 100),

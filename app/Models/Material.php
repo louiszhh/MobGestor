@@ -18,6 +18,7 @@ class Material extends Model
         'nome',
         'categoria',
         'especificacao',
+        'codigo',
         'unidade',
         'estoque_atual',
         'estoque_minimo',

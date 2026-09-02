@@ -21,6 +21,8 @@
             @csrf
 
             <div class="row g-3">
+                @include('materiais.partials.busca-codigo')
+
                 <div class="col-md-8">
                     <label class="form-label" for="material_id">Material</label>
                     <select id="material_id" name="material_id"
@@ -30,6 +32,7 @@
                             <option value="{{ $material->id }}"
                                     data-unidade="{{ $material->unidade }}"
                                     data-estoque-atual="{{ $material->estoque_atual + 0 }}"
+                                    data-codigo="{{ $material->codigo }}"
                                     @selected(old('material_id') == $material->id)>
                                 {{ $material->nome }}{{ $material->especificacao ? ' - '.$material->especificacao : '' }}
                             </option>

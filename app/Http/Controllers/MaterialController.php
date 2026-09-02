@@ -42,10 +42,13 @@ class MaterialController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(Request $request)
     {
         return view('materiais.create', [
             'categorias' => Material::CATEGORIAS,
+            // RF15: chegando de um codigo lido/digitado que nao foi encontrado,
+            // pre-preenche o campo pra nao precisar digitar de novo.
+            'codigoInicial' => $request->query('codigo'),
         ]);
     }
 
@@ -81,7 +84,7 @@ class MaterialController extends Controller
      */
     public function update(Request $request, Material $material)
     {
-        $dados = $this->dadosValidados($request);
+        $dados = $this->dadosValidados($request, $material);
 
         $this->impedirDuplicidade($dados, $material);
 
@@ -104,7 +107,7 @@ class MaterialController extends Controller
             ->with('status', 'Material excluído.');
     }
 
-    private function dadosValidados(Request $request): array
+    private function dadosValidados(Request $request, ?Material $material = null): array
     {
         $unidade = $request->input('unidade');
 
@@ -112,6 +115,10 @@ class MaterialController extends Controller
             'nome' => ['required', 'string', 'max:255'],
             'categoria' => ['required', Rule::in(Material::CATEGORIAS)],
             'especificacao' => ['nullable', 'string', 'max:255'],
+            'codigo' => [
+                'nullable', 'string', 'max:255',
+                Rule::unique('materiais', 'codigo')->ignore($material),
+            ],
             'unidade' => ['required', 'string', 'max:20'],
             'estoque_atual' => [
                 'required', 'numeric', 'min:0', 'max:'.self::QUANTIDADE_MAXIMA,

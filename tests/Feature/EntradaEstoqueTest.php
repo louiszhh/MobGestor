@@ -27,6 +27,18 @@ class EntradaEstoqueTest extends TestCase
             ->assertSee('Chapa MDF 18mm Branco');
     }
 
+    public function test_formulario_de_entrada_exibe_busca_por_codigo(): void
+    {
+        $material = Material::factory()->create(['codigo' => '7891000100103']);
+
+        $resposta = $this->actingAs(User::factory()->create())
+            ->get(route('materiais.entrada.create'));
+
+        $resposta->assertOk();
+        $resposta->assertSee('data-leitor-codigo', false);
+        $resposta->assertSee('data-codigo="7891000100103"', false);
+    }
+
     public function test_entrada_soma_quantidade_ao_estoque_existente(): void
     {
         $material = Material::factory()->create(['unidade' => 'un', 'estoque_atual' => 20]);
