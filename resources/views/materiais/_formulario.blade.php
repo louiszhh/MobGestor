@@ -1,0 +1,82 @@
+@php($material = $material ?? null)
+
+@if ($errors->any())
+    <div class="alert alert-danger">
+        Verifique os campos destacados abaixo.
+    </div>
+@endif
+
+<div class="row g-3">
+    <div class="col-md-8">
+        <label class="form-label" for="nome">Nome</label>
+        <input type="text" id="nome" name="nome" value="{{ old('nome', $material?->nome) }}"
+               class="form-control @error('nome') is-invalid @enderror" required>
+        @error('nome') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+
+    <div class="col-md-4">
+        <label class="form-label" for="categoria">Categoria</label>
+        <select id="categoria" name="categoria" class="form-select @error('categoria') is-invalid @enderror" required>
+            <option value="">Selecione...</option>
+            @foreach ($categorias as $categoria)
+                <option value="{{ $categoria }}" @selected(old('categoria', $material?->categoria) === $categoria)>
+                    {{ $categoria }}
+                </option>
+            @endforeach
+        </select>
+        @error('categoria') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+
+    <div class="col-md-8">
+        <label class="form-label" for="especificacao">Especificação</label>
+        <input type="text" id="especificacao" name="especificacao"
+               value="{{ old('especificacao', $material?->especificacao) }}"
+               class="form-control @error('especificacao') is-invalid @enderror"
+               placeholder="ex. 2750x1850, 22mm, 3,5x16mm">
+        @error('especificacao') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+
+    <div class="col-md-4">
+        <label class="form-label" for="unidade">Unidade</label>
+        <input type="text" id="unidade" name="unidade" value="{{ old('unidade', $material?->unidade) }}"
+               class="form-control @error('unidade') is-invalid @enderror" placeholder="un, m, par" required>
+        @error('unidade') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+
+    <div class="col-md-4">
+        <label class="form-label" for="estoque_atual">Estoque atual</label>
+        <input type="number" step="0.001" min="0" id="estoque_atual" name="estoque_atual"
+               value="{{ old('estoque_atual', $material?->estoque_atual ?? 0) }}"
+               class="form-control @error('estoque_atual') is-invalid @enderror" required>
+        @error('estoque_atual') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+
+    <div class="col-md-4">
+        <label class="form-label" for="estoque_minimo">Estoque mínimo</label>
+        <input type="number" step="0.001" min="0" id="estoque_minimo" name="estoque_minimo"
+               value="{{ old('estoque_minimo', $material?->estoque_minimo ?? 0) }}"
+               class="form-control @error('estoque_minimo') is-invalid @enderror" required>
+        @error('estoque_minimo') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+
+    <div class="col-md-4">
+        <label class="form-label" for="custo_unitario">Custo unitário (R$)</label>
+        <input type="number" step="0.01" min="0" id="custo_unitario" name="custo_unitario"
+               value="{{ old('custo_unitario', $material?->custo_unitario ?? 0) }}"
+               class="form-control @error('custo_unitario') is-invalid @enderror" required>
+        @error('custo_unitario') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+
+    <div class="col-md-6">
+        <label class="form-label" for="localizacao">Localização</label>
+        <input type="text" id="localizacao" name="localizacao"
+               value="{{ old('localizacao', $material?->localizacao) }}"
+               class="form-control @error('localizacao') is-invalid @enderror" placeholder="ex. Depósito A">
+        @error('localizacao') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+</div>
+
+<div class="d-flex gap-2 mt-4">
+    <button type="submit" class="btn btn-primary">{{ $textoBotao }}</button>
+    <a href="{{ route('materiais.index') }}" class="btn btn-outline-secondary">Cancelar</a>
+</div>

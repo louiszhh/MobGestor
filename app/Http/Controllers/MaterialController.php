@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Material;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class MaterialController extends Controller
 {
@@ -36,7 +37,9 @@ class MaterialController extends Controller
      */
     public function create()
     {
-        //
+        return view('materiais.create', [
+            'categorias' => Material::CATEGORIAS,
+        ]);
     }
 
     /**
@@ -44,7 +47,11 @@ class MaterialController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        Material::create($this->dadosValidados($request));
+
+        return redirect()
+            ->route('materiais.index')
+            ->with('status', 'Material cadastrado com sucesso.');
     }
 
     /**
@@ -52,7 +59,10 @@ class MaterialController extends Controller
      */
     public function edit(Material $material)
     {
-        //
+        return view('materiais.edit', [
+            'material' => $material,
+            'categorias' => Material::CATEGORIAS,
+        ]);
     }
 
     /**
@@ -60,7 +70,11 @@ class MaterialController extends Controller
      */
     public function update(Request $request, Material $material)
     {
-        //
+        $material->update($this->dadosValidados($request));
+
+        return redirect()
+            ->route('materiais.index')
+            ->with('status', 'Material atualizado com sucesso.');
     }
 
     /**
@@ -68,7 +82,25 @@ class MaterialController extends Controller
      */
     public function destroy(Material $material)
     {
-        //
+        $material->delete();
+
+        return redirect()
+            ->route('materiais.index')
+            ->with('status', 'Material excluído.');
+    }
+
+    private function dadosValidados(Request $request): array
+    {
+        return $request->validate([
+            'nome' => ['required', 'string', 'max:255'],
+            'categoria' => ['required', Rule::in(Material::CATEGORIAS)],
+            'especificacao' => ['nullable', 'string', 'max:255'],
+            'unidade' => ['required', 'string', 'max:20'],
+            'estoque_atual' => ['required', 'numeric', 'min:0'],
+            'estoque_minimo' => ['required', 'numeric', 'min:0'],
+            'custo_unitario' => ['required', 'numeric', 'min:0'],
+            'localizacao' => ['nullable', 'string', 'max:255'],
+        ]);
     }
 
     // Contagem de materiais por situacao de estoque, exibida nos cards da listagem.
