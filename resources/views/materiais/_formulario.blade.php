@@ -45,7 +45,7 @@
 
     <div class="col-md-4">
         <label class="form-label" for="estoque_atual">Estoque atual</label>
-        <input type="number" step="0.001" min="0" max="999999" id="estoque_atual" name="estoque_atual"
+        <input type="number" step="1" min="0" max="999999" id="estoque_atual" name="estoque_atual"
                value="{{ old('estoque_atual', $material?->estoque_atual ?? 0) }}"
                class="form-control @error('estoque_atual') is-invalid @enderror" required>
         @error('estoque_atual') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -53,7 +53,7 @@
 
     <div class="col-md-4">
         <label class="form-label" for="estoque_minimo">Estoque mínimo</label>
-        <input type="number" step="0.001" min="0" max="999999" id="estoque_minimo" name="estoque_minimo"
+        <input type="number" step="1" min="0" max="999999" id="estoque_minimo" name="estoque_minimo"
                value="{{ old('estoque_minimo', $material?->estoque_minimo ?? 0) }}"
                class="form-control @error('estoque_minimo') is-invalid @enderror" required>
         @error('estoque_minimo') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -80,3 +80,20 @@
     <button type="submit" class="btn btn-primary">{{ $textoBotao }}</button>
     <a href="{{ route('materiais.index') }}" class="btn btn-outline-secondary">Cancelar</a>
 </div>
+
+<script>
+    // "Unidade" e texto livre, entao o step dos campos de quantidade precisa
+    // reagir ao que for digitado (so metro aceita fracao, ver RF11-RF14).
+    (function () {
+        const campoUnidade = document.getElementById('unidade');
+        const camposQuantidade = [document.getElementById('estoque_atual'), document.getElementById('estoque_minimo')];
+
+        function ajustarStep() {
+            const step = campoUnidade.value.trim() === 'm' ? '0.001' : '1';
+            camposQuantidade.forEach((campo) => { campo.step = step; });
+        }
+
+        campoUnidade.addEventListener('input', ajustarStep);
+        ajustarStep();
+    })();
+</script>

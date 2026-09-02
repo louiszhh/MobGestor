@@ -46,7 +46,7 @@
 
                 <div class="col-md-4">
                     <label class="form-label" for="quantidade">Quantidade que está entrando</label>
-                    <input type="number" step="0.001" min="0.001" max="999999" id="quantidade" name="quantidade"
+                    <input type="number" step="1" min="1" max="999999" id="quantidade" name="quantidade"
                            value="{{ old('quantidade') }}"
                            class="form-control @error('quantidade') is-invalid @enderror" required>
                     @error('quantidade') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -76,9 +76,11 @@
 
             if (unidade === 'm') {
                 campoQuantidade.step = '0.001';
+                campoQuantidade.min = '0.001';
                 dica.textContent = 'Unidade em metro, aceita valor com fração.';
             } else if (unidade) {
                 campoQuantidade.step = '1';
+                campoQuantidade.min = '1';
                 dica.textContent = 'Unidade ' + unidade + ', quantidade deve ser um número inteiro.';
             } else {
                 dica.textContent = '';
