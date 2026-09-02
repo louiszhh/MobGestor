@@ -9,6 +9,9 @@
             <p>Cadastro único de materiais (RF01 a RF10), separados por categoria.</p>
         </div>
         <div class="d-flex gap-2">
+            <a href="{{ route('materiais.movimentacoes.index') }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                @include('layouts.partials.icone', ['nome' => 'relatorios']) Movimentações
+            </a>
             <a href="{{ route('materiais.entrada.create') }}" class="btn btn-outline-primary d-inline-flex align-items-center gap-2">
                 @include('layouts.partials.icone', ['nome' => 'estoque']) Entrada de material
             </a>

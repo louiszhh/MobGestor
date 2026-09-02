@@ -41,6 +41,25 @@ class SaidaEstoqueTest extends TestCase
         $this->assertDatabaseHas('materiais', ['id' => $material->id, 'estoque_atual' => 5]);
     }
 
+    public function test_saida_registra_movimentacao_de_estoque(): void
+    {
+        $material = Material::factory()->create(['unidade' => 'un', 'estoque_atual' => 20]);
+        $usuario = User::factory()->create();
+
+        $this->actingAs($usuario)
+            ->post(route('materiais.saida.store'), [
+                'material_id' => $material->id,
+                'quantidade' => 15,
+            ]);
+
+        $this->assertDatabaseHas('movimentacoes_estoque', [
+            'material_id' => $material->id,
+            'tipo' => 'saida',
+            'quantidade' => 15,
+            'usuario_id' => $usuario->id,
+        ]);
+    }
+
     public function test_saida_rejeita_quantidade_maior_que_o_estoque_disponivel(): void
     {
         $material = Material::factory()->create(['unidade' => 'un', 'estoque_atual' => 10]);

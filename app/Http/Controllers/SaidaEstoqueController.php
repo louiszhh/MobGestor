@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Material;
+use App\Models\MovimentacaoEstoque;
 use App\Rules\QuantidadeCompativelComUnidade;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 // Saida de estoque para material ja cadastrado (RF12).
@@ -39,7 +41,16 @@ class SaidaEstoqueController extends Controller
             ]);
         }
 
-        $material->decrement('estoque_atual', $dados['quantidade']);
+        DB::transaction(function () use ($material, $dados, $request) {
+            $material->decrement('estoque_atual', $dados['quantidade']);
+
+            MovimentacaoEstoque::create([
+                'material_id' => $material->id,
+                'tipo' => MovimentacaoEstoque::TIPO_SAIDA,
+                'quantidade' => $dados['quantidade'],
+                'usuario_id' => $request->user()->id,
+            ]);
+        });
 
         return redirect()
             ->route('materiais.index')

@@ -30,8 +30,9 @@ class EntradaEstoqueTest extends TestCase
     public function test_entrada_soma_quantidade_ao_estoque_existente(): void
     {
         $material = Material::factory()->create(['unidade' => 'un', 'estoque_atual' => 20]);
+        $usuario = User::factory()->create();
 
-        $resposta = $this->actingAs(User::factory()->create())
+        $resposta = $this->actingAs($usuario)
             ->post(route('materiais.entrada.store'), [
                 'material_id' => $material->id,
                 'quantidade' => 15,
@@ -39,6 +40,25 @@ class EntradaEstoqueTest extends TestCase
 
         $resposta->assertRedirect(route('materiais.index'));
         $this->assertDatabaseHas('materiais', ['id' => $material->id, 'estoque_atual' => 35]);
+    }
+
+    public function test_entrada_registra_movimentacao_de_estoque(): void
+    {
+        $material = Material::factory()->create(['unidade' => 'un', 'estoque_atual' => 20]);
+        $usuario = User::factory()->create();
+
+        $this->actingAs($usuario)
+            ->post(route('materiais.entrada.store'), [
+                'material_id' => $material->id,
+                'quantidade' => 15,
+            ]);
+
+        $this->assertDatabaseHas('movimentacoes_estoque', [
+            'material_id' => $material->id,
+            'tipo' => 'entrada',
+            'quantidade' => 15,
+            'usuario_id' => $usuario->id,
+        ]);
     }
 
     public function test_entrada_rejeita_quantidade_fracionada_para_unidade_diferente_de_metro(): void

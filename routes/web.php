@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\EntradaEstoqueController;
 use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\MovimentacaoEstoqueController;
 use App\Http\Controllers\SaidaEstoqueController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +23,9 @@ Route::middleware('auth')->group(function () {
     // Saida de estoque (RF12) para material ja cadastrado.
     Route::get('materiais/saida', [SaidaEstoqueController::class, 'create'])->name('materiais.saida.create');
     Route::post('materiais/saida', [SaidaEstoqueController::class, 'store'])->name('materiais.saida.store');
+
+    // Historico de movimentacoes de estoque (RF16).
+    Route::get('materiais/movimentacoes', [MovimentacaoEstoqueController::class, 'index'])->name('materiais.movimentacoes.index');
 
     // Materiais (RF01 a RF10) - tabela unica, filtrada por categoria.
     Route::resource('materiais', MaterialController::class)

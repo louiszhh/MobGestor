@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Material;
+use App\Models\MovimentacaoEstoque;
 use App\Rules\QuantidadeCompativelComUnidade;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 // Entrada de estoque para material ja cadastrado (RF11 + RF14 simplificados).
@@ -43,7 +45,16 @@ class EntradaEstoqueController extends Controller
             ]);
         }
 
-        $material->increment('estoque_atual', $dados['quantidade']);
+        DB::transaction(function () use ($material, $dados, $request) {
+            $material->increment('estoque_atual', $dados['quantidade']);
+
+            MovimentacaoEstoque::create([
+                'material_id' => $material->id,
+                'tipo' => MovimentacaoEstoque::TIPO_ENTRADA,
+                'quantidade' => $dados['quantidade'],
+                'usuario_id' => $request->user()->id,
+            ]);
+        });
 
         return redirect()
             ->route('materiais.index')
