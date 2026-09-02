@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\EntradaEstoqueController;
 use App\Http\Controllers\MaterialController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,6 +13,11 @@ Auth::routes();
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
 Route::middleware('auth')->group(function () {
+    // Entrada de estoque (RF11 + RF14) para material ja cadastrado, precisa vir
+    // antes do resource para nao conflitar com a rota de edicao de materiais.
+    Route::get('materiais/entrada', [EntradaEstoqueController::class, 'create'])->name('materiais.entrada.create');
+    Route::post('materiais/entrada', [EntradaEstoqueController::class, 'store'])->name('materiais.entrada.store');
+
     // Materiais (RF01 a RF10) - tabela unica, filtrada por categoria.
     Route::resource('materiais', MaterialController::class)
         ->parameters(['materiais' => 'material'])

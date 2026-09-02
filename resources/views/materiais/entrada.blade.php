@@ -1,0 +1,73 @@
+@extends('layouts.painel')
+
+@section('titulo', 'Entrada de material')
+
+@section('conteudo')
+    <div class="pagina-cabecalho">
+        <div>
+            <h1>Entrada de material</h1>
+            <p>Soma a quantidade informada ao estoque de um material já cadastrado (RF11 e RF14).</p>
+        </div>
+    </div>
+
+    <div class="cartao p-4">
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                Verifique os campos destacados abaixo.
+            </div>
+        @endif
+
+        <form method="POST" action="{{ route('materiais.entrada.store') }}" id="formulario-entrada">
+            @csrf
+
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label" for="material_id">Material</label>
+                    <select id="material_id" name="material_id"
+                            class="form-select @error('material_id') is-invalid @enderror" required>
+                        <option value="">Selecione o material...</option>
+                        @foreach ($materiais as $material)
+                            <option value="{{ $material->id }}"
+                                    data-unidade="{{ $material->unidade }}"
+                                    data-estoque-atual="{{ $material->estoque_atual + 0 }}"
+                                    @selected(old('material_id') == $material->id)>
+                                {{ $material->nome }}{{ $material->especificacao ? ' - '.$material->especificacao : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('material_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="estoque_atual_exibicao">Estoque atual</label>
+                    <input type="text" id="estoque_atual_exibicao" class="form-control" value="" readonly
+                           placeholder="Selecione um material">
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="quantidade">Quantidade que está entrando</label>
+                    <input type="number" step="0.001" min="0.001" id="quantidade" name="quantidade"
+                           value="{{ old('quantidade') }}"
+                           class="form-control @error('quantidade') is-invalid @enderror" required>
+                    @error('quantidade') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Registrar entrada</button>
+                <a href="{{ route('materiais.index') }}" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Mostra o estoque atual (somente leitura) do material selecionado.
+        document.getElementById('material_id').addEventListener('change', function () {
+            const opcao = this.options[this.selectedIndex];
+            const estoqueAtual = opcao.dataset.estoqueAtual ?? '';
+            const unidade = opcao.dataset.unidade ?? '';
+
+            document.getElementById('estoque_atual_exibicao').value = estoqueAtual !== '' ? estoqueAtual + ' ' + unidade : '';
+        });
+    </script>
+@endsection

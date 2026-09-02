@@ -8,9 +8,14 @@
             <h1>Materiais</h1>
             <p>Cadastro único de materiais (RF01 a RF10), separados por categoria.</p>
         </div>
-        <a href="{{ route('materiais.create') }}" class="btn btn-primary d-inline-flex align-items-center gap-2">
-            @include('layouts.partials.icone', ['nome' => 'mais']) Novo material
-        </a>
+        <div class="d-flex gap-2">
+            <a href="{{ route('materiais.entrada.create') }}" class="btn btn-outline-primary d-inline-flex align-items-center gap-2">
+                @include('layouts.partials.icone', ['nome' => 'estoque']) Entrada de material
+            </a>
+            <a href="{{ route('materiais.create') }}" class="btn btn-primary d-inline-flex align-items-center gap-2">
+                @include('layouts.partials.icone', ['nome' => 'mais']) Novo material
+            </a>
+        </div>
     </div>
 
     @if (session('status'))
