@@ -51,6 +51,21 @@ class MateriaisListagemTest extends TestCase
             ->assertDontSee('Cola de Contato 195g');
     }
 
+    public function test_listagem_mostra_o_badge_de_situacao_correto_por_material(): void
+    {
+        // RF17: alerta de estoque minimo, comparando estoque_atual com estoque_minimo.
+        Material::factory()->create(['nome' => 'Material Disponível', 'estoque_atual' => 50, 'estoque_minimo' => 10]);
+        Material::factory()->estoqueBaixo()->create(['nome' => 'Material Estoque Baixo']);
+        Material::factory()->semEstoque()->create(['nome' => 'Material Sem Estoque']);
+
+        $resposta = $this->actingAs(User::factory()->create())->get(route('materiais.index'));
+
+        $resposta->assertOk();
+        $resposta->assertSeeInOrder(['Material Disponível', 'badge-situacao--disponivel', 'Disponível'], false);
+        $resposta->assertSeeInOrder(['Material Estoque Baixo', 'badge-situacao--baixo', 'Estoque baixo'], false);
+        $resposta->assertSeeInOrder(['Material Sem Estoque', 'badge-situacao--sem_estoque', 'Sem estoque'], false);
+    }
+
     public function test_cards_de_indicador_contam_por_situacao_de_estoque(): void
     {
         Material::factory()->create(['estoque_atual' => 50, 'estoque_minimo' => 10]);
