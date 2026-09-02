@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'perfil'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -28,5 +28,20 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function isAdministrador(): bool
+    {
+        return $this->perfil === 'administrador';
+    }
+
+    public function isFuncionario(): bool
+    {
+        return $this->perfil === 'funcionario';
+    }
+
+    public function isProjetista(): bool
+    {
+        return $this->perfil === 'projetista';
     }
 }

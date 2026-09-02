@@ -42,4 +42,15 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    // Estados de perfil (RNF03), reaproveitados nos testes de acesso.
+    public function administrador(): static
+    {
+        return $this->state(fn (array $atributos) => ['perfil' => 'administrador']);
+    }
+
+    public function projetista(): static
+    {
+        return $this->state(fn (array $atributos) => ['perfil' => 'projetista']);
+    }
 }
