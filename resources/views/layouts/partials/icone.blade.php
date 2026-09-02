@@ -17,6 +17,12 @@
         'ajuda' => '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 014.9.8c0 1.7-2.5 2-2.5 3.6"/><line x1="12" y1="17" x2="12" y2="17.01"/>',
         'seta-baixo' => '<polyline points="6,9 12,15 18,9"/>',
         'sair' => '<path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3"/><polyline points="9,8 5,12 9,16"/><line x1="5" y1="12" x2="15" y2="12"/>',
+        'check' => '<polyline points="20,6 9,17 4,12"/>',
+        'alerta' => '<path d="M12 3l9 16H3z"/><line x1="12" y1="10" x2="12" y2="14"/><line x1="12" y1="17" x2="12" y2="17.01"/>',
+        'x-circulo' => '<circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>',
+        'lapis' => '<path d="M4 20h4L19 9l-4-4L4 16z"/><line x1="14" y1="6" x2="18" y2="10"/>',
+        'lixeira' => '<polyline points="3,6 5,6 21,6"/><path d="M8 6V4h8v2M6 6l1 14h10l1-14"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>',
+        'mais' => '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
     ];
 @endphp
 <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
