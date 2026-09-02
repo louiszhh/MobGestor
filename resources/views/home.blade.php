@@ -1,23 +1,16 @@
-@extends('layouts.app')
+@extends('layouts.painel')
 
-@section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">{{ __('Dashboard') }}</div>
+@section('titulo', 'Dashboard')
 
-                <div class="card-body">
-                    @if (session('status'))
-                        <div class="alert alert-success" role="alert">
-                            {{ session('status') }}
-                        </div>
-                    @endif
+@section('conteudo')
+    <h1 class="h3 mb-1">Dashboard</h1>
+    <p class="text-muted">Bem-vindo ao MobGestor.</p>
 
-                    {{ __('You are logged in!') }}
-                </div>
-            </div>
-        </div>
+    @if (session('status'))
+        <div class="alert alert-success">{{ session('status') }}</div>
+    @endif
+
+    <div class="alert alert-info mt-3 mb-0">
+        Layout base ativo. As telas dos módulos serão construídas nas próximas sprints.
     </div>
-</div>
 @endsection
