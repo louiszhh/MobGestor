@@ -5,11 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\Material;
 use App\Rules\QuantidadeCompativelComUnidade;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 // Entrada de estoque para material ja cadastrado (RF11 + RF14 simplificados).
 // Leitura de codigo de barras (RF13) fica para o Sprint 2, aqui a busca e por nome.
 class EntradaEstoqueController extends Controller
 {
+    // Mesmo teto usado no cadastro de materiais (MaterialController), evita
+    // que a soma da entrada ultrapasse o limite de negocio combinado.
+    private const QUANTIDADE_MAXIMA = 999999;
+
     public function create()
     {
         return view('materiais.entrada', [
@@ -27,10 +32,16 @@ class EntradaEstoqueController extends Controller
 
         $dados = $request->validate([
             'quantidade' => [
-                'required', 'numeric', 'min:0.001',
+                'required', 'numeric', 'min:0.001', 'max:'.self::QUANTIDADE_MAXIMA,
                 new QuantidadeCompativelComUnidade($material->unidade),
             ],
         ]);
+
+        if ((float) $material->estoque_atual + (float) $dados['quantidade'] > self::QUANTIDADE_MAXIMA) {
+            throw ValidationException::withMessages([
+                'quantidade' => 'Essa entrada ultrapassa o limite máximo de estoque ('.self::QUANTIDADE_MAXIMA.').',
+            ]);
+        }
 
         $material->increment('estoque_atual', $dados['quantidade']);
 

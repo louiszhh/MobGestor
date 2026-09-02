@@ -10,6 +10,11 @@ use Illuminate\Validation\ValidationException;
 
 class MaterialController extends Controller
 {
+    // Teto para estoque_atual e estoque_minimo, evita estouro da coluna decimal(12,3)
+    // do Postgres (limite real e 999.999.999,999) e telas quebrando com valores
+    // absurdos (ver item 5 da revisao do Sprint 1).
+    private const QUANTIDADE_MAXIMA = 999999;
+
     /**
      * Display a listing of the resource.
      */
@@ -108,8 +113,14 @@ class MaterialController extends Controller
             'categoria' => ['required', Rule::in(Material::CATEGORIAS)],
             'especificacao' => ['nullable', 'string', 'max:255'],
             'unidade' => ['required', 'string', 'max:20'],
-            'estoque_atual' => ['required', 'numeric', 'min:0', new QuantidadeCompativelComUnidade($unidade)],
-            'estoque_minimo' => ['required', 'numeric', 'min:0', new QuantidadeCompativelComUnidade($unidade)],
+            'estoque_atual' => [
+                'required', 'numeric', 'min:0', 'max:'.self::QUANTIDADE_MAXIMA,
+                new QuantidadeCompativelComUnidade($unidade),
+            ],
+            'estoque_minimo' => [
+                'required', 'numeric', 'min:0', 'max:'.self::QUANTIDADE_MAXIMA,
+                new QuantidadeCompativelComUnidade($unidade),
+            ],
             'custo_unitario' => ['required', 'numeric', 'min:0'],
             'localizacao' => ['nullable', 'string', 'max:255'],
         ]);

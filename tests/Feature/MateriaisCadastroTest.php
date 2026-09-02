@@ -152,4 +152,13 @@ class MateriaisCadastroTest extends TestCase
         $resposta->assertRedirect(route('materiais.index'));
         $this->assertDatabaseHas('materiais', ['unidade' => 'm', 'estoque_atual' => 22.5]);
     }
+
+    public function test_cadastro_rejeita_estoque_acima_do_limite_maximo(): void
+    {
+        $resposta = $this->actingAs(User::factory()->create())
+            ->post(route('materiais.store'), $this->dadosValidos(['estoque_atual' => 100000000]));
+
+        $resposta->assertSessionHasErrors('estoque_atual');
+        $this->assertDatabaseCount('materiais', 0);
+    }
 }

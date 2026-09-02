@@ -46,7 +46,7 @@
 
                 <div class="col-md-4">
                     <label class="form-label" for="quantidade">Quantidade que está entrando</label>
-                    <input type="number" step="0.001" min="0.001" id="quantidade" name="quantidade"
+                    <input type="number" step="0.001" min="0.001" max="999999" id="quantidade" name="quantidade"
                            value="{{ old('quantidade') }}"
                            class="form-control @error('quantidade') is-invalid @enderror" required>
                     @error('quantidade') <div class="invalid-feedback">{{ $message }}</div> @enderror

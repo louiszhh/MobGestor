@@ -79,4 +79,18 @@ class EntradaEstoqueTest extends TestCase
 
         $resposta->assertSessionHasErrors('material_id');
     }
+
+    public function test_entrada_rejeita_soma_acima_do_limite_maximo(): void
+    {
+        $material = Material::factory()->create(['unidade' => 'un', 'estoque_atual' => 999990]);
+
+        $resposta = $this->actingAs(User::factory()->create())
+            ->post(route('materiais.entrada.store'), [
+                'material_id' => $material->id,
+                'quantidade' => 20,
+            ]);
+
+        $resposta->assertSessionHasErrors('quantidade');
+        $this->assertDatabaseHas('materiais', ['id' => $material->id, 'estoque_atual' => 999990]);
+    }
 }
