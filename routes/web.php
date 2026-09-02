@@ -14,6 +14,7 @@ use App\Http\Controllers\MovimentacaoEstoqueController;
 use App\Http\Controllers\OrcamentoController;
 use App\Http\Controllers\ProjetoController;
 use App\Http\Controllers\ProjetoMaterialController;
+use App\Http\Controllers\RelatorioController;
 use App\Http\Controllers\SaidaEstoqueController;
 use Illuminate\Support\Facades\Route;
 
@@ -79,6 +80,9 @@ Route::middleware('auth')->group(function () {
 
     // Visao de estoque (protótipo 08), reaproveita os dados de Materiais.
     Route::get('estoque', [EstoqueController::class, 'index'])->name('estoque.index');
+
+    // Relatorios (RF43).
+    Route::get('relatorios', [RelatorioController::class, 'index'])->name('relatorios.index');
 
     // Orcamento e custos por projeto (RF36 a RF41).
     Route::get('orcamentos', [OrcamentoController::class, 'index'])->name('orcamentos.index');
