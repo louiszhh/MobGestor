@@ -101,4 +101,38 @@ class MateriaisCadastroTest extends TestCase
         $resposta->assertRedirect(route('materiais.index'));
         $this->assertDatabaseMissing('materiais', ['id' => $material->id]);
     }
+
+    public function test_cadastro_rejeita_nome_e_especificacao_ja_existentes(): void
+    {
+        Material::factory()->create(['nome' => 'Chapa MDF 18mm Branco', 'especificacao' => '2750x1850']);
+
+        $resposta = $this->actingAs(User::factory()->create())
+            ->post(route('materiais.store'), $this->dadosValidos());
+
+        $resposta->assertSessionHasErrors('nome');
+        $this->assertDatabaseCount('materiais', 1);
+    }
+
+    public function test_cadastro_permite_mesmo_nome_com_especificacao_diferente(): void
+    {
+        Material::factory()->create(['nome' => 'Chapa MDF 18mm Branco', 'especificacao' => 'Outra especificacao']);
+
+        $resposta = $this->actingAs(User::factory()->create())
+            ->post(route('materiais.store'), $this->dadosValidos());
+
+        $resposta->assertRedirect(route('materiais.index'));
+        $this->assertDatabaseCount('materiais', 2);
+    }
+
+    public function test_atualizar_material_para_si_mesmo_nao_e_bloqueado_como_duplicado(): void
+    {
+        $material = Material::factory()->create(['nome' => 'Chapa MDF 18mm Branco', 'especificacao' => '2750x1850']);
+
+        $resposta = $this->actingAs(User::factory()->create())
+            ->put(route('materiais.update', $material), $this->dadosValidos(['localizacao' => 'Depósito B']));
+
+        $resposta->assertRedirect(route('materiais.index'));
+        $this->assertDatabaseHas('materiais', ['id' => $material->id, 'localizacao' => 'Depósito B']);
+    }
+
 }

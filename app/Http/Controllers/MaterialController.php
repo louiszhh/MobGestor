@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Material;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class MaterialController extends Controller
 {
@@ -47,7 +48,11 @@ class MaterialController extends Controller
      */
     public function store(Request $request)
     {
-        Material::create($this->dadosValidados($request));
+        $dados = $this->dadosValidados($request);
+
+        $this->impedirDuplicidade($dados);
+
+        Material::create($dados);
 
         return redirect()
             ->route('materiais.index')
@@ -70,7 +75,11 @@ class MaterialController extends Controller
      */
     public function update(Request $request, Material $material)
     {
-        $material->update($this->dadosValidados($request));
+        $dados = $this->dadosValidados($request);
+
+        $this->impedirDuplicidade($dados, $material);
+
+        $material->update($dados);
 
         return redirect()
             ->route('materiais.index')
@@ -101,6 +110,26 @@ class MaterialController extends Controller
             'custo_unitario' => ['required', 'numeric', 'min:0'],
             'localizacao' => ['nullable', 'string', 'max:255'],
         ]);
+    }
+
+    // "Novo material" e so para um item que nunca existiu. Se ja existir um
+    // material com o mesmo nome e especificacao, orienta a usar "Entrada de material".
+    private function impedirDuplicidade(array $dados, ?Material $material = null): void
+    {
+        $existente = Material::where('nome', $dados['nome'])
+            ->when(
+                $dados['especificacao'] ?? null,
+                fn ($q, $especificacao) => $q->where('especificacao', $especificacao),
+                fn ($q) => $q->whereNull('especificacao'),
+            )
+            ->when($material, fn ($q) => $q->whereKeyNot($material->id))
+            ->exists();
+
+        if ($existente) {
+            throw ValidationException::withMessages([
+                'nome' => 'Já existe um material com esse nome e especificação. Use "Entrada de material" para adicionar quantidade ao estoque existente.',
+            ]);
+        }
     }
 
     // Contagem de materiais por situacao de estoque, exibida nos cards da listagem.
