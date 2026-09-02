@@ -6,8 +6,8 @@
         ['rota' => 'clientes.index', 'padrao' => 'clientes.*', 'label' => 'Clientes', 'icone' => 'clientes'],
         ['rota' => 'materiais.index', 'padrao' => 'materiais.*', 'label' => 'Materiais', 'icone' => 'materiais'],
         ['rota' => 'estoque.index', 'padrao' => 'estoque.*', 'label' => 'Estoque', 'icone' => 'estoque'],
-        ['rota' => 'funcionarios.index', 'padrao' => 'funcionarios.*', 'label' => 'Funcionários', 'icone' => 'funcionarios'],
-        ['rota' => 'producao.index', 'padrao' => 'producao.*', 'label' => 'Produção / Checklist', 'icone' => 'producao'],
+        ['rota' => 'funcionarios.index', 'padrao' => ['funcionarios.*', 'apontamentos.*'], 'label' => 'Funcionários', 'icone' => 'funcionarios'],
+        ['rota' => 'producao.index', 'padrao' => ['producao.*', 'projetos.checklist'], 'label' => 'Produção / Checklist', 'icone' => 'producao'],
         ['rota' => 'relatorios.index', 'padrao' => 'relatorios.*', 'label' => 'Relatórios', 'icone' => 'relatorios'],
         ['rota' => 'configuracoes.index', 'padrao' => 'configuracoes.*', 'label' => 'Configurações', 'icone' => 'configuracoes'],
     ];
@@ -25,7 +25,7 @@
         @foreach ($itensMenu as $item)
             @php
                 $url = \Illuminate\Support\Facades\Route::has($item['rota']) ? route($item['rota']) : '#';
-                $ativo = request()->routeIs($item['padrao']);
+                $ativo = request()->routeIs(...(array) $item['padrao']);
             @endphp
             <a href="{{ $url }}" @class(['painel__menu-item', 'painel__menu-item--ativo' => $ativo])>
                 <span class="painel__menu-icone">@include('layouts.partials.icone', ['nome' => $item['icone']])</span>

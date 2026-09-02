@@ -1,8 +1,12 @@
 <?php
 
 use App\Http\Controllers\AmbienteController;
+use App\Http\Controllers\ApontamentoHoraController;
+use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\ClienteController;
+use App\Http\Controllers\ConfiguracaoController;
 use App\Http\Controllers\EntradaEstoqueController;
+use App\Http\Controllers\FuncionarioController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\MovimentacaoEstoqueController;
 use App\Http\Controllers\ProjetoController;
@@ -50,4 +54,23 @@ Route::middleware('auth')->group(function () {
 
     Route::post('projetos/{projeto}/materiais', [ProjetoMaterialController::class, 'store'])->name('projetos.materiais.store');
     Route::delete('projetos/{projeto}/materiais/{material}', [ProjetoMaterialController::class, 'destroy'])->name('projetos.materiais.destroy');
+
+    // Funcionarios (RF25).
+    Route::resource('funcionarios', FuncionarioController::class)->except('show');
+
+    // Apontamento de horas: extras (RF26-RF27) e por projeto (RF34-RF35).
+    Route::get('apontamentos', [ApontamentoHoraController::class, 'index'])->name('apontamentos.index');
+    Route::post('apontamentos', [ApontamentoHoraController::class, 'store'])->name('apontamentos.store');
+    Route::delete('apontamentos/{apontamento}', [ApontamentoHoraController::class, 'destroy'])->name('apontamentos.destroy');
+
+    // Producao / Checklist (RF30 a RF33).
+    Route::get('producao', [ChecklistController::class, 'index'])->name('producao.index');
+    Route::get('projetos/{projeto}/checklist', [ChecklistController::class, 'show'])->name('projetos.checklist');
+    Route::post('projetos/{projeto}/checklist', [ChecklistController::class, 'storeItem'])->name('projetos.checklist.itens.store');
+    Route::post('projetos/{projeto}/checklist/{item}/marcar', [ChecklistController::class, 'marcar'])->name('projetos.checklist.itens.marcar');
+    Route::delete('projetos/{projeto}/checklist/{item}', [ChecklistController::class, 'destroyItem'])->name('projetos.checklist.itens.destroy');
+
+    // Configuracoes gerais.
+    Route::get('configuracoes', [ConfiguracaoController::class, 'index'])->name('configuracoes.index');
+    Route::put('configuracoes', [ConfiguracaoController::class, 'update'])->name('configuracoes.update');
 });

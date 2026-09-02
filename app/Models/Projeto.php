@@ -66,11 +66,44 @@ class Projeto extends Model
             ->withTimestamps();
     }
 
+    public function apontamentos(): HasMany
+    {
+        return $this->hasMany(ApontamentoHora::class);
+    }
+
+    public function itensChecklist(): HasMany
+    {
+        return $this->hasMany(ItemChecklist::class);
+    }
+
+    public function despesas(): HasMany
+    {
+        return $this->hasMany(DespesaProjeto::class);
+    }
+
     // Custo previsto dos materiais vinculados: soma de quantidade prevista x custo unitario.
     public function custoMateriais(): float
     {
         return (float) $this->materiais->sum(
             fn (Material $material) => (float) $material->pivot->quantidade_prevista * (float) $material->custo_unitario
         );
+    }
+
+    // Custo de mao de obra (RF35): horas apontadas no projeto x valor da hora.
+    public function custoMaoDeObra(): float
+    {
+        return (float) $this->apontamentos->sum(fn (ApontamentoHora $a) => $a->valor());
+    }
+
+    // Total de despesas adicionais do projeto (RF36, RF37).
+    public function custoDespesas(): float
+    {
+        return (float) $this->despesas()->sum('valor');
+    }
+
+    // Custo total do projeto (RF41): materiais + mao de obra + despesas.
+    public function custoTotal(): float
+    {
+        return $this->custoMateriais() + $this->custoMaoDeObra() + $this->custoDespesas();
     }
 }
