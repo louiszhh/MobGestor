@@ -5,10 +5,13 @@ use App\Http\Controllers\ApontamentoHoraController;
 use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\ConfiguracaoController;
+use App\Http\Controllers\CustoController;
 use App\Http\Controllers\EntradaEstoqueController;
+use App\Http\Controllers\EstoqueController;
 use App\Http\Controllers\FuncionarioController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\MovimentacaoEstoqueController;
+use App\Http\Controllers\OrcamentoController;
 use App\Http\Controllers\ProjetoController;
 use App\Http\Controllers\ProjetoMaterialController;
 use App\Http\Controllers\SaidaEstoqueController;
@@ -73,4 +76,15 @@ Route::middleware('auth')->group(function () {
     // Configuracoes gerais.
     Route::get('configuracoes', [ConfiguracaoController::class, 'index'])->name('configuracoes.index');
     Route::put('configuracoes', [ConfiguracaoController::class, 'update'])->name('configuracoes.update');
+
+    // Visao de estoque (protótipo 08), reaproveita os dados de Materiais.
+    Route::get('estoque', [EstoqueController::class, 'index'])->name('estoque.index');
+
+    // Orcamento e custos por projeto (RF36 a RF41).
+    Route::get('orcamentos', [OrcamentoController::class, 'index'])->name('orcamentos.index');
+    Route::get('projetos/{projeto}/custos', [CustoController::class, 'show'])->name('projetos.custos');
+    Route::post('projetos/{projeto}/despesas', [CustoController::class, 'storeDespesa'])->name('projetos.despesas.store');
+    Route::delete('projetos/{projeto}/despesas/{despesa}', [CustoController::class, 'destroyDespesa'])->name('projetos.despesas.destroy');
+    Route::post('projetos/{projeto}/fita', [CustoController::class, 'storeFita'])->name('projetos.fita.store');
+    Route::delete('projetos/{projeto}/fita/{calculo}', [CustoController::class, 'destroyFita'])->name('projetos.fita.destroy');
 });

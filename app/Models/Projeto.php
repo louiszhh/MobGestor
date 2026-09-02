@@ -81,6 +81,11 @@ class Projeto extends Model
         return $this->hasMany(DespesaProjeto::class);
     }
 
+    public function calculosFita(): HasMany
+    {
+        return $this->hasMany(CalculoFita::class);
+    }
+
     // Custo previsto dos materiais vinculados: soma de quantidade prevista x custo unitario.
     public function custoMateriais(): float
     {
@@ -95,15 +100,33 @@ class Projeto extends Model
         return (float) $this->apontamentos->sum(fn (ApontamentoHora $a) => $a->valor());
     }
 
-    // Total de despesas adicionais do projeto (RF36, RF37).
+    // Total de despesas adicionais do projeto (RF36).
     public function custoDespesas(): float
     {
-        return (float) $this->despesas()->sum('valor');
+        return (float) $this->despesas->sum('valor');
+    }
+
+    // Custo total de deslocamento (RF37): frete + combustivel + viagem.
+    public function custoDeslocamento(): float
+    {
+        return (float) $this->despesas
+            ->whereIn('tipo', DespesaProjeto::TIPOS_DESLOCAMENTO)
+            ->sum('valor');
     }
 
     // Custo total do projeto (RF41): materiais + mao de obra + despesas.
     public function custoTotal(): float
     {
         return $this->custoMateriais() + $this->custoMaoDeObra() + $this->custoDespesas();
+    }
+
+    // Saldo do orcamento aprovado (RF40): valor aprovado menos o custo total.
+    public function saldoOrcamento(): ?float
+    {
+        if ($this->valor_orcamento === null) {
+            return null;
+        }
+
+        return (float) $this->valor_orcamento - $this->custoTotal();
     }
 }

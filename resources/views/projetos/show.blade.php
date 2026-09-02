@@ -20,6 +20,9 @@
             <a href="{{ route('projetos.checklist', $projeto) }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
                 @include('layouts.partials.icone', ['nome' => 'producao']) Produção / Checklist
             </a>
+            <a href="{{ route('projetos.custos', $projeto) }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                @include('layouts.partials.icone', ['nome' => 'orcamentos']) Custos
+            </a>
             <a href="{{ route('projetos.edit', $projeto) }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
                 @include('layouts.partials.icone', ['nome' => 'lapis']) Editar
             </a>

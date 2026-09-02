@@ -2,7 +2,7 @@
     $itensMenu = [
         ['rota' => 'home', 'padrao' => 'home', 'label' => 'Dashboard', 'icone' => 'dashboard'],
         ['rota' => 'projetos.index', 'padrao' => 'projetos.*', 'label' => 'Projetos', 'icone' => 'projetos'],
-        ['rota' => 'orcamentos.index', 'padrao' => 'orcamentos.*', 'label' => 'Orçamentos', 'icone' => 'orcamentos'],
+        ['rota' => 'orcamentos.index', 'padrao' => ['orcamentos.*', 'projetos.custos'], 'label' => 'Orçamentos', 'icone' => 'orcamentos'],
         ['rota' => 'clientes.index', 'padrao' => 'clientes.*', 'label' => 'Clientes', 'icone' => 'clientes'],
         ['rota' => 'materiais.index', 'padrao' => 'materiais.*', 'label' => 'Materiais', 'icone' => 'materiais'],
         ['rota' => 'estoque.index', 'padrao' => 'estoque.*', 'label' => 'Estoque', 'icone' => 'estoque'],
