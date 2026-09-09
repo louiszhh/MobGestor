@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\EntradaEstoqueController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\MovimentacaoEstoqueController;
@@ -31,4 +32,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('materiais', MaterialController::class)
         ->parameters(['materiais' => 'material'])
         ->except('show');
+
+    // Clientes (RF18).
+    Route::resource('clientes', ClienteController::class)->except('show');
 });
