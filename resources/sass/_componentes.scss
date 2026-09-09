@@ -197,6 +197,113 @@
     .pagina-cabecalho { flex-direction: column; }
 }
 
+// Indicador de etapas do fluxo "Novo Projeto" (prototipo 03 e 04).
+.fluxo-passos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    align-items: center;
+    margin: 0;
+    padding: 16px;
+    list-style: none;
+    background: #fff;
+    border: 1px solid var(--painel-borda);
+    border-radius: 12px;
+}
+
+.fluxo-passos__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #94a3b8;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.fluxo-passos__numero {
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #64748b;
+    font-size: 0.78rem;
+}
+
+.fluxo-passos__item--ativo { color: #1e293b; }
+.fluxo-passos__item--ativo .fluxo-passos__numero { background: #2563eb; color: #fff; }
+.fluxo-passos__item--concluido { color: #16a34a; }
+.fluxo-passos__item--concluido .fluxo-passos__numero { background: #16a34a; color: #fff; }
+.fluxo-passos__item--concluido .fluxo-passos__numero .icone { width: 14px; height: 14px; }
+
+// Abas de navegacao dentro de uma pagina de detalhe (prototipo 05).
+.abas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    border-bottom: 1px solid var(--painel-borda);
+}
+
+.abas__item {
+    padding: 10px 16px;
+    color: #64748b;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+}
+
+.abas__item:hover { color: #1e293b; }
+
+.abas__item--ativo {
+    color: #2563eb;
+    border-bottom-color: #2563eb;
+}
+
+// Grade de dois cartoes lado a lado numa pagina de detalhe.
+.painel-detalhe {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.lista-dados {
+    margin: 0;
+    display: grid;
+    gap: 10px;
+}
+
+.lista-dados > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.lista-dados > div:last-child { border-bottom: 0; padding-bottom: 0; }
+
+.lista-dados dt {
+    color: #64748b;
+    font-weight: 600;
+    font-size: 0.82rem;
+}
+
+.lista-dados dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.barra-ferramentas.justify-content-between { justify-content: space-between; }
+
+@media (max-width: 767px) {
+    .painel-detalhe { grid-template-columns: 1fr; }
+}
+
 // RF13: modal da leitura de codigo de barras/QR (ver resources/js/leitor-codigo.js).
 .leitor-codigo-modal {
     position: fixed;
