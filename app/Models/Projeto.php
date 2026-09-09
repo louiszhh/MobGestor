@@ -77,6 +77,23 @@ class Projeto extends Model
             ->withTimestamps();
     }
 
+    public function itensChecklist(): HasMany
+    {
+        return $this->hasMany(ItemChecklist::class);
+    }
+
+    // Percentual de conclusão do checklist do projeto (itens concluídos / total).
+    public function progressoChecklist(): int
+    {
+        $total = $this->itensChecklist->count();
+
+        if ($total === 0) {
+            return 0;
+        }
+
+        return (int) round($this->itensChecklist->where('status', 'concluido')->count() / $total * 100);
+    }
+
     // Custo previsto dos materiais vinculados: quantidade prevista x custo unitário.
     public function custoMateriais(): float
     {

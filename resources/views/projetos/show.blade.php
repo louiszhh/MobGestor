@@ -17,6 +17,9 @@
             <p>{{ $projeto->cliente->nome }} &middot; {{ $projeto->tipo_imovel }}</p>
         </div>
         <div class="d-flex gap-2">
+            <a href="{{ route('producao.show', $projeto) }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                @include('layouts.partials.icone', ['nome' => 'producao']) Produção / Checklist
+            </a>
             <a href="{{ route('projetos.edit', $projeto) }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
                 @include('layouts.partials.icone', ['nome' => 'lapis']) Editar
             </a>

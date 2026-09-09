@@ -1,0 +1,147 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Funcionario;
+use App\Models\ItemChecklist;
+use App\Models\Material;
+use App\Models\Projeto;
+use App\Services\MovimentacaoDeEstoque;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+// Checklist digital de produção (RF30 a RF33). A conclusão parcial ou total de
+// um item ligado a material dá baixa automática de estoque (RF32), reaproveitando
+// o serviço de saída de estoque.
+class ChecklistController extends Controller
+{
+    // Lista de projetos com o andamento do checklist (protótipo 06).
+    public function index()
+    {
+        $projetos = Projeto::query()
+            ->with(['cliente', 'itensChecklist'])
+            ->orderByDesc('created_at')
+            ->paginate(10);
+
+        return view('producao.index', ['projetos' => $projetos]);
+    }
+
+    public function show(Projeto $projeto)
+    {
+        $projeto->load([
+            'itensChecklist.material',
+            'itensChecklist.ambiente',
+            'itensChecklist.responsavel',
+            'ambientes',
+            'materiais',
+        ]);
+
+        $itens = $projeto->itensChecklist;
+
+        return view('producao.show', [
+            'projeto' => $projeto,
+            'materiaisDisponiveis' => Material::orderBy('nome')->get(),
+            'resumo' => [
+                'total' => $itens->count(),
+                'concluidos' => $itens->where('status', 'concluido')->count(),
+                'em_andamento' => $itens->where('status', 'em_andamento')->count(),
+                'pendentes' => $itens->where('status', 'pendente')->count(),
+                'percentual' => $projeto->progressoChecklist(),
+            ],
+        ]);
+    }
+
+    public function storeItem(Request $request, Projeto $projeto)
+    {
+        $dados = $request->validate([
+            'descricao' => ['required', 'string', 'max:255'],
+            'ambiente_id' => [
+                'nullable',
+                Rule::exists('ambientes', 'id')->where('projeto_id', $projeto->id),
+            ],
+            'material_id' => ['nullable', 'exists:materiais,id'],
+            'quantidade_total' => ['nullable', 'numeric', 'min:0.001'],
+        ]);
+
+        $projeto->itensChecklist()->create([
+            'descricao' => $dados['descricao'],
+            'ambiente_id' => $dados['ambiente_id'] ?? null,
+            'material_id' => $dados['material_id'] ?? null,
+            'quantidade_total' => $dados['quantidade_total'] ?? null,
+            'quantidade_concluida' => 0,
+            'status' => 'pendente',
+        ]);
+
+        return back()->with('status', 'Item adicionado ao checklist.');
+    }
+
+    // Marcação parcial ou total (RF31). Sem quantidade informada, conclui o item.
+    public function marcar(Request $request, Projeto $projeto, ItemChecklist $item)
+    {
+        abort_unless($item->projeto_id === $projeto->id, 404);
+
+        $dados = $request->validate([
+            'quantidade_concluida' => ['nullable', 'numeric', 'min:0'],
+            'concluido' => ['nullable', 'boolean'],
+        ]);
+
+        $anterior = (float) $item->quantidade_concluida;
+
+        if ($item->temQuantidade()) {
+            $total = (float) $item->quantidade_total;
+            $nova = array_key_exists('quantidade_concluida', $dados) && $dados['quantidade_concluida'] !== null
+                ? min((float) $dados['quantidade_concluida'], $total)
+                : $total;
+
+            if ($nova < $anterior) {
+                throw ValidationException::withMessages([
+                    'quantidade_concluida' => 'Não é possível reduzir a quantidade já concluída, o estoque correspondente já teve baixa.',
+                ]);
+            }
+        } else {
+            // Item de etapa: booleano simples de concluído.
+            $nova = ($dados['concluido'] ?? true) ? 1.0 : 0.0;
+        }
+
+        $delta = $nova - $anterior;
+        $novoStatus = $item->statusDerivado($nova);
+        // RF33: funcionário logado como responsável. Fica nulo se o usuário
+        // logado não tiver um cadastro de funcionário vinculado.
+        $responsavelId = Funcionario::where('user_id', $request->user()->id)->value('id');
+
+        DB::transaction(function () use ($item, $nova, $delta, $request, $responsavelId, $novoStatus) {
+            // RF32 + RNF14: baixa de estoque do material usado, pela diferença.
+            if ($delta > 0 && $item->material_id && $item->temQuantidade()) {
+                MovimentacaoDeEstoque::registrarSaida(
+                    Material::findOrFail($item->material_id),
+                    $delta,
+                    $request->user()->id,
+                    'quantidade_concluida',
+                );
+            }
+
+            $registrouProgresso = $novoStatus !== 'pendente';
+
+            $item->update([
+                'quantidade_concluida' => $item->temQuantidade() ? $nova : 0,
+                'status' => $novoStatus,
+                // RF33: quem confirmou e quando, enquanto o item tem progresso.
+                'responsavel_id' => $registrouProgresso ? $responsavelId : null,
+                'confirmado_em' => $registrouProgresso ? now() : null,
+            ]);
+        });
+
+        return back()->with('status', 'Checklist atualizado.');
+    }
+
+    public function destroyItem(Projeto $projeto, ItemChecklist $item)
+    {
+        abort_unless($item->projeto_id === $projeto->id, 404);
+
+        $item->delete();
+
+        return back()->with('status', 'Item removido do checklist.');
+    }
+}

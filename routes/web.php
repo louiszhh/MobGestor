@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AmbienteController;
+use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\ConfiguracaoController;
 use App\Http\Controllers\EntradaEstoqueController;
@@ -67,4 +68,11 @@ Route::middleware('auth')->group(function () {
     // Configuracoes gerais (valor da hora, usado no calculo de RF27).
     Route::get('configuracoes', [ConfiguracaoController::class, 'index'])->name('configuracoes.index');
     Route::put('configuracoes', [ConfiguracaoController::class, 'update'])->name('configuracoes.update');
+
+    // Checklist digital de producao por projeto (RF30-RF33).
+    Route::get('producao', [ChecklistController::class, 'index'])->name('producao.index');
+    Route::get('producao/{projeto}', [ChecklistController::class, 'show'])->name('producao.show');
+    Route::post('producao/{projeto}/itens', [ChecklistController::class, 'storeItem'])->name('producao.itens.store');
+    Route::patch('producao/{projeto}/itens/{item}', [ChecklistController::class, 'marcar'])->name('producao.itens.marcar');
+    Route::delete('producao/{projeto}/itens/{item}', [ChecklistController::class, 'destroyItem'])->name('producao.itens.destroy');
 });
