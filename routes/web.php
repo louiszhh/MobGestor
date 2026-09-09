@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\AmbienteController;
 use App\Http\Controllers\ClienteController;
+use App\Http\Controllers\ConfiguracaoController;
 use App\Http\Controllers\EntradaEstoqueController;
 use App\Http\Controllers\FuncionarioController;
+use App\Http\Controllers\HoraExtraController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\ProjetoController;
 use App\Http\Controllers\ProjetoMaterialController;
@@ -56,4 +58,13 @@ Route::middleware('auth')->group(function () {
 
     // Funcionarios (RF25).
     Route::resource('funcionarios', FuncionarioController::class)->except('show');
+
+    // Horas extras (RF26) com valor calculado automaticamente (RF27).
+    Route::get('horas-extras', [HoraExtraController::class, 'index'])->name('horas-extras.index');
+    Route::post('horas-extras', [HoraExtraController::class, 'store'])->name('horas-extras.store');
+    Route::delete('horas-extras/{horaExtra}', [HoraExtraController::class, 'destroy'])->name('horas-extras.destroy');
+
+    // Configuracoes gerais (valor da hora, usado no calculo de RF27).
+    Route::get('configuracoes', [ConfiguracaoController::class, 'index'])->name('configuracoes.index');
+    Route::put('configuracoes', [ConfiguracaoController::class, 'update'])->name('configuracoes.update');
 });
