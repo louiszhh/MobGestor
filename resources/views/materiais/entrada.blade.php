@@ -6,7 +6,8 @@
     <div class="pagina-cabecalho">
         <div>
             <h1>Entrada de material</h1>
-            <p>Soma a quantidade informada ao estoque de um material já cadastrado (RF11 e RF14).</p>
+            {{-- RF11, RF14 --}}
+            <p>Soma a quantidade informada ao estoque de um material já cadastrado.</p>
         </div>
     </div>
 

@@ -6,7 +6,8 @@
     <div class="pagina-cabecalho">
         <div>
             <h1>Materiais</h1>
-            <p>Cadastro único de materiais (RF01 a RF10), separados por categoria.</p>
+            {{-- RF01 a RF10 --}}
+            <p>Cadastro único de materiais, separados por categoria.</p>
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('materiais.movimentacoes.index') }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">

@@ -6,7 +6,8 @@
     <div class="pagina-cabecalho">
         <div>
             <h1>Movimentações de estoque</h1>
-            <p>Histórico de entradas e saídas registradas (RF16), mais recente primeiro.</p>
+            {{-- RF16 --}}
+            <p>Histórico de entradas e saídas registradas, mais recente primeiro.</p>
         </div>
     </div>
 

@@ -6,7 +6,8 @@
     <div class="pagina-cabecalho">
         <div>
             <h1>Novo material</h1>
-            <p>Cadastro de material (RF01 a RF10).</p>
+            {{-- RF01 a RF10 --}}
+            <p>Cadastro de material.</p>
         </div>
     </div>
 

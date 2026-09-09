@@ -6,7 +6,8 @@
     <div class="pagina-cabecalho">
         <div>
             <h1>Saída de material</h1>
-            <p>Subtrai a quantidade informada do estoque de um material já cadastrado (RF12).</p>
+            {{-- RF12 --}}
+            <p>Subtrai a quantidade informada do estoque de um material já cadastrado.</p>
         </div>
     </div>
 
