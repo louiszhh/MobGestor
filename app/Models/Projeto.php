@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Projeto extends Model
@@ -67,5 +68,20 @@ class Projeto extends Model
     public function ambientes(): HasMany
     {
         return $this->hasMany(Ambiente::class);
+    }
+
+    public function materiais(): BelongsToMany
+    {
+        return $this->belongsToMany(Material::class, 'projeto_material')
+            ->withPivot(['quantidade_prevista', 'quantidade_reservada'])
+            ->withTimestamps();
+    }
+
+    // Custo previsto dos materiais vinculados: quantidade prevista x custo unitário.
+    public function custoMateriais(): float
+    {
+        return (float) $this->materiais->sum(
+            fn (Material $material) => (float) $material->pivot->quantidade_prevista * (float) $material->custo_unitario
+        );
     }
 }

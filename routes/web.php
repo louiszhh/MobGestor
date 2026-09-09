@@ -5,6 +5,7 @@ use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\EntradaEstoqueController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\ProjetoController;
+use App\Http\Controllers\ProjetoMaterialController;
 use App\Http\Controllers\MovimentacaoEstoqueController;
 use App\Http\Controllers\SaidaEstoqueController;
 use Illuminate\Support\Facades\Route;
@@ -44,6 +45,10 @@ Route::middleware('auth')->group(function () {
     Route::post('projetos/{projeto}/ambientes', [AmbienteController::class, 'store'])->name('projetos.ambientes.store');
     Route::put('projetos/{projeto}/ambientes/{ambiente}', [AmbienteController::class, 'update'])->name('projetos.ambientes.update');
     Route::delete('projetos/{projeto}/ambientes/{ambiente}', [AmbienteController::class, 'destroy'])->name('projetos.ambientes.destroy');
+
+    // Vinculo de materiais ao projeto (RF22-RF24), com verificacao de estoque.
+    Route::post('projetos/{projeto}/materiais', [ProjetoMaterialController::class, 'store'])->name('projetos.materiais.store');
+    Route::delete('projetos/{projeto}/materiais/{material}', [ProjetoMaterialController::class, 'destroy'])->name('projetos.materiais.destroy');
 
     // Projetos vinculados a cliente (RF19, RF21).
     Route::resource('projetos', ProjetoController::class);

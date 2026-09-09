@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cliente;
+use App\Models\Material;
 use App\Models\Projeto;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -63,11 +64,15 @@ class ProjetoController extends Controller
 
     public function show(Request $request, Projeto $projeto)
     {
-        $projeto->load(['cliente', 'ambientes']);
+        $projeto->load(['cliente', 'ambientes', 'materiais']);
 
         return view('projetos.show', [
             'projeto' => $projeto,
             'aba' => $request->query('aba', 'resumo'),
+            // Materiais ainda não vinculados, para o formulário de vínculo (RF22).
+            'materiaisDisponiveis' => Material::orderBy('nome')
+                ->whereNotIn('id', $projeto->materiais->pluck('id'))
+                ->get(),
         ]);
     }
 

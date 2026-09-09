@@ -5,7 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class Material extends Model
 {
@@ -81,5 +83,32 @@ class Material extends Model
     public function movimentacoes(): HasMany
     {
         return $this->hasMany(MovimentacaoEstoque::class);
+    }
+
+    public function projetos(): BelongsToMany
+    {
+        return $this->belongsToMany(Projeto::class, 'projeto_material')
+            ->withPivot(['quantidade_prevista', 'quantidade_reservada'])
+            ->withTimestamps();
+    }
+
+    // Soma do que ja esta reservado deste material em projetos que ainda nao
+    // foram concluidos nem pausados (RF23). Projetos concluidos ou pausados
+    // liberam a reserva.
+    public function quantidadeReservadaEmProjetosAtivos(?int $ignorarProjetoId = null): float
+    {
+        return (float) DB::table('projeto_material')
+            ->join('projetos', 'projetos.id', '=', 'projeto_material.projeto_id')
+            ->where('projeto_material.material_id', $this->id)
+            ->whereNotIn('projetos.status', ['concluido', 'pausado'])
+            ->when($ignorarProjetoId, fn ($q) => $q->where('projeto_material.projeto_id', '!=', $ignorarProjetoId))
+            ->sum('projeto_material.quantidade_reservada');
+    }
+
+    // Disponibilidade real para reservar em um novo vinculo (RF23): estoque
+    // atual menos o que ja esta reservado em outros projetos ativos.
+    public function quantidadeDisponivelParaReserva(?int $ignorarProjetoId = null): float
+    {
+        return (float) $this->estoque_atual - $this->quantidadeReservadaEmProjetosAtivos($ignorarProjetoId);
     }
 }

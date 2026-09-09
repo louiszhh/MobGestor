@@ -1,0 +1,245 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Material;
+use App\Models\Projeto;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+// Teste funcional: vínculo de materiais a um projeto (RF22), verificação de
+// disponibilidade de estoque (RF23) e reserva automática (RF24).
+class ProjetoMateriaisTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function material(array $sobrescreve = []): Material
+    {
+        return Material::factory()->create(array_merge([
+            'nome' => 'Chapa MDF 18mm',
+            'unidade' => 'un',
+            'estoque_atual' => 100,
+            'estoque_minimo' => 10,
+            'custo_unitario' => 200,
+        ], $sobrescreve));
+    }
+
+    public function test_vinculo_exige_autenticacao(): void
+    {
+        $projeto = Projeto::factory()->create();
+
+        $this->post(route('projetos.materiais.store', $projeto), [])
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_vincula_material_com_quantidade_prevista(): void
+    {
+        $projeto = Projeto::factory()->comStatus('orcamento')->create();
+        $material = $this->material();
+
+        $resposta = $this->actingAs(User::factory()->create())
+            ->post(route('projetos.materiais.store', $projeto), [
+                'material_id' => $material->id,
+                'quantidade_prevista' => 30,
+            ]);
+
+        $resposta->assertRedirect();
+        $resposta->assertSessionHas('status');
+        $this->assertDatabaseHas('projeto_material', [
+            'projeto_id' => $projeto->id,
+            'material_id' => $material->id,
+            'quantidade_prevista' => 30,
+        ]);
+    }
+
+    public function test_reserva_a_quantidade_prevista_quando_ha_estoque(): void
+    {
+        $projeto = Projeto::factory()->create();
+        $material = $this->material(['estoque_atual' => 50]);
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('projetos.materiais.store', $projeto), [
+                'material_id' => $material->id,
+                'quantidade_prevista' => 40,
+            ]);
+
+        // RF24: passou na verificação, reserva o total previsto.
+        $this->assertDatabaseHas('projeto_material', [
+            'projeto_id' => $projeto->id,
+            'material_id' => $material->id,
+            'quantidade_reservada' => 40,
+        ]);
+    }
+
+    public function test_nao_altera_o_estoque_fisico_do_material(): void
+    {
+        $projeto = Projeto::factory()->create();
+        $material = $this->material(['estoque_atual' => 50]);
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('projetos.materiais.store', $projeto), [
+                'material_id' => $material->id,
+                'quantidade_prevista' => 40,
+            ]);
+
+        // RF24: a reserva é lógica, o estoque_atual não muda.
+        $this->assertDatabaseHas('materiais', ['id' => $material->id, 'estoque_atual' => 50]);
+    }
+
+    public function test_bloqueia_vinculo_quando_previsto_passa_do_disponivel(): void
+    {
+        $projeto = Projeto::factory()->create();
+        $material = $this->material(['estoque_atual' => 20]);
+
+        $resposta = $this->actingAs(User::factory()->create())
+            ->post(route('projetos.materiais.store', $projeto), [
+                'material_id' => $material->id,
+                'quantidade_prevista' => 21,
+            ]);
+
+        // RF23: bloqueio real, não é só aviso.
+        $resposta->assertSessionHasErrors('quantidade_prevista');
+        $this->assertDatabaseCount('projeto_material', 0);
+    }
+
+    public function test_disponivel_desconta_reservas_de_outros_projetos_ativos(): void
+    {
+        $material = $this->material(['estoque_atual' => 100]);
+
+        $projetoA = Projeto::factory()->comStatus('producao')->create();
+        $projetoA->materiais()->attach($material->id, [
+            'quantidade_prevista' => 70,
+            'quantidade_reservada' => 70,
+        ]);
+
+        $projetoB = Projeto::factory()->create();
+
+        // Só sobram 30 disponíveis; pedir 31 tem que falhar.
+        $this->actingAs(User::factory()->create())
+            ->post(route('projetos.materiais.store', $projetoB), [
+                'material_id' => $material->id,
+                'quantidade_prevista' => 31,
+            ])
+            ->assertSessionHasErrors('quantidade_prevista');
+
+        // Pedir 30 tem que passar.
+        $this->actingAs(User::factory()->create())
+            ->post(route('projetos.materiais.store', $projetoB), [
+                'material_id' => $material->id,
+                'quantidade_prevista' => 30,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('projeto_material', [
+            'projeto_id' => $projetoB->id,
+            'material_id' => $material->id,
+            'quantidade_reservada' => 30,
+        ]);
+    }
+
+    public function test_disponivel_ignora_reservas_de_projetos_concluidos_ou_pausados(): void
+    {
+        $material = $this->material(['estoque_atual' => 100]);
+
+        foreach (['concluido', 'pausado'] as $status) {
+            $projetoInativo = Projeto::factory()->comStatus($status)->create();
+            $projetoInativo->materiais()->attach($material->id, [
+                'quantidade_prevista' => 45,
+                'quantidade_reservada' => 45,
+            ]);
+        }
+
+        $projeto = Projeto::factory()->create();
+
+        // As 90 unidades reservadas em projetos inativos não contam: 100 disponíveis.
+        $this->actingAs(User::factory()->create())
+            ->post(route('projetos.materiais.store', $projeto), [
+                'material_id' => $material->id,
+                'quantidade_prevista' => 100,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('projeto_material', [
+            'projeto_id' => $projeto->id,
+            'material_id' => $material->id,
+            'quantidade_reservada' => 100,
+        ]);
+    }
+
+    public function test_rejeita_material_ja_vinculado_ao_projeto(): void
+    {
+        $projeto = Projeto::factory()->create();
+        $material = $this->material();
+        $projeto->materiais()->attach($material->id, [
+            'quantidade_prevista' => 10,
+            'quantidade_reservada' => 10,
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('projetos.materiais.store', $projeto), [
+                'material_id' => $material->id,
+                'quantidade_prevista' => 5,
+            ])
+            ->assertSessionHasErrors('material_id');
+
+        $this->assertDatabaseCount('projeto_material', 1);
+    }
+
+    public function test_vinculo_valida_campos_obrigatorios(): void
+    {
+        $projeto = Projeto::factory()->create();
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('projetos.materiais.store', $projeto), [])
+            ->assertSessionHasErrors(['material_id', 'quantidade_prevista']);
+    }
+
+    public function test_desvincula_material_e_libera_a_reserva(): void
+    {
+        $projeto = Projeto::factory()->create();
+        $material = $this->material(['estoque_atual' => 100]);
+        $projeto->materiais()->attach($material->id, [
+            'quantidade_prevista' => 40,
+            'quantidade_reservada' => 40,
+        ]);
+
+        $resposta = $this->actingAs(User::factory()->create())
+            ->delete(route('projetos.materiais.destroy', [$projeto, $material]));
+
+        $resposta->assertRedirect();
+        $this->assertDatabaseMissing('projeto_material', [
+            'projeto_id' => $projeto->id,
+            'material_id' => $material->id,
+        ]);
+
+        // Reserva liberada: material volta a ter 100 disponíveis.
+        $this->assertSame(100.0, $material->fresh()->quantidadeDisponivelParaReserva());
+    }
+
+    public function test_desvincular_material_nao_vinculado_retorna_404(): void
+    {
+        $projeto = Projeto::factory()->create();
+        $material = $this->material();
+
+        $this->actingAs(User::factory()->create())
+            ->delete(route('projetos.materiais.destroy', [$projeto, $material]))
+            ->assertNotFound();
+    }
+
+    public function test_aba_materiais_mostra_vinculo_e_custo_previsto(): void
+    {
+        $projeto = Projeto::factory()->create();
+        $material = $this->material(['nome' => 'Chapa Visível', 'custo_unitario' => 100]);
+        $projeto->materiais()->attach($material->id, [
+            'quantidade_prevista' => 5,
+            'quantidade_reservada' => 5,
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('projetos.show', ['projeto' => $projeto, 'aba' => 'materiais']))
+            ->assertOk()
+            ->assertSee('Chapa Visível')
+            ->assertSee('R$ 500,00');
+    }
+}
