@@ -3,6 +3,7 @@
 use App\Http\Controllers\AmbienteController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\EntradaEstoqueController;
+use App\Http\Controllers\FuncionarioController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\ProjetoController;
 use App\Http\Controllers\ProjetoMaterialController;
@@ -52,4 +53,7 @@ Route::middleware('auth')->group(function () {
 
     // Projetos vinculados a cliente (RF19, RF21).
     Route::resource('projetos', ProjetoController::class);
+
+    // Funcionarios (RF25).
+    Route::resource('funcionarios', FuncionarioController::class)->except('show');
 });

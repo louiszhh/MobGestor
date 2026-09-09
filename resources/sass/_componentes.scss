@@ -300,6 +300,41 @@
 
 .barra-ferramentas.justify-content-between { justify-content: space-between; }
 
+// Avatar de funcionario (iniciais ou foto), prototipo 02 e 06.
+.avatar {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #334155;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.78rem;
+    object-fit: cover;
+}
+
+.avatar--img { background: #e2e8f0; }
+
+// Barra de progresso do checklist e da lista de producao (prototipo 06).
+.barra-progresso {
+    width: 100%;
+    max-width: 160px;
+    height: 6px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+}
+
+.barra-progresso > span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: #2563eb;
+}
+
 @media (max-width: 767px) {
     .painel-detalhe { grid-template-columns: 1fr; }
 }
