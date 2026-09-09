@@ -8,6 +8,7 @@ use App\Http\Controllers\EntradaEstoqueController;
 use App\Http\Controllers\FuncionarioController;
 use App\Http\Controllers\HoraExtraController;
 use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\MeusProjetosController;
 use App\Http\Controllers\ProjetoController;
 use App\Http\Controllers\ProjetoMaterialController;
 use App\Http\Controllers\MovimentacaoEstoqueController;
@@ -68,6 +69,12 @@ Route::middleware('auth')->group(function () {
     // Configuracoes gerais (valor da hora, usado no calculo de RF27).
     Route::get('configuracoes', [ConfiguracaoController::class, 'index'])->name('configuracoes.index');
     Route::put('configuracoes', [ConfiguracaoController::class, 'update'])->name('configuracoes.update');
+
+    // Visao do funcionario: seus projetos ativos (RF28) e materiais em leitura (RF29).
+    Route::middleware('perfil:funcionario,administrador')->group(function () {
+        Route::get('meus-projetos', [MeusProjetosController::class, 'index'])->name('meus-projetos.index');
+        Route::get('meus-projetos/{projeto}', [MeusProjetosController::class, 'show'])->name('meus-projetos.show');
+    });
 
     // Checklist digital de producao por projeto (RF30-RF33).
     Route::get('producao', [ChecklistController::class, 'index'])->name('producao.index');

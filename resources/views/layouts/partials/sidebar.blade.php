@@ -1,4 +1,5 @@
 @php
+    // 'perfis' limita o item a certos perfis; ausente = visível para todos.
     $itensMenu = [
         ['rota' => 'home', 'padrao' => 'home', 'label' => 'Dashboard', 'icone' => 'dashboard'],
         ['rota' => 'projetos.index', 'padrao' => 'projetos.*', 'label' => 'Projetos', 'icone' => 'projetos'],
@@ -6,11 +7,14 @@
         ['rota' => 'clientes.index', 'padrao' => 'clientes.*', 'label' => 'Clientes', 'icone' => 'clientes'],
         ['rota' => 'materiais.index', 'padrao' => 'materiais.*', 'label' => 'Materiais', 'icone' => 'materiais'],
         ['rota' => 'estoque.index', 'padrao' => 'estoque.*', 'label' => 'Estoque', 'icone' => 'estoque'],
-        ['rota' => 'funcionarios.index', 'padrao' => 'funcionarios.*', 'label' => 'Funcionários', 'icone' => 'funcionarios'],
+        ['rota' => 'funcionarios.index', 'padrao' => ['funcionarios.*', 'horas-extras.*'], 'label' => 'Funcionários', 'icone' => 'funcionarios'],
+        ['rota' => 'meus-projetos.index', 'padrao' => 'meus-projetos.*', 'label' => 'Meus projetos', 'icone' => 'projetos', 'perfis' => ['funcionario', 'administrador']],
         ['rota' => 'producao.index', 'padrao' => 'producao.*', 'label' => 'Produção / Checklist', 'icone' => 'producao'],
         ['rota' => 'relatorios.index', 'padrao' => 'relatorios.*', 'label' => 'Relatórios', 'icone' => 'relatorios'],
         ['rota' => 'configuracoes.index', 'padrao' => 'configuracoes.*', 'label' => 'Configurações', 'icone' => 'configuracoes'],
     ];
+
+    $perfilAtual = auth()->user()?->perfil;
 @endphp
 <aside class="painel__sidebar">
     <div class="painel__marca">
@@ -23,9 +27,10 @@
 
     <nav class="painel__menu">
         @foreach ($itensMenu as $item)
+            @continue(isset($item['perfis']) && ! in_array($perfilAtual, $item['perfis'], true))
             @php
                 $url = \Illuminate\Support\Facades\Route::has($item['rota']) ? route($item['rota']) : '#';
-                $ativo = request()->routeIs($item['padrao']);
+                $ativo = request()->routeIs(...(array) $item['padrao']);
             @endphp
             <a href="{{ $url }}" @class(['painel__menu-item', 'painel__menu-item--ativo' => $ativo])>
                 <span class="painel__menu-icone">@include('layouts.partials.icone', ['nome' => $item['icone']])</span>
