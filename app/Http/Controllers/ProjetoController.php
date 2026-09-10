@@ -114,6 +114,7 @@ class ProjetoController extends Controller
             'data_inicio' => ['nullable', 'date'],
             'previsao_entrega' => ['nullable', 'date', 'after_or_equal:data_inicio'],
             'descricao' => ['nullable', 'string', 'max:1000'],
+            'valor_orcamento' => ['nullable', 'numeric', 'min:0'],
         ]);
     }
 

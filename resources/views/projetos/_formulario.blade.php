@@ -65,6 +65,14 @@
         @error('previsao_entrega') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 
+    <div class="col-md-4">
+        <label class="form-label" for="valor_orcamento">Valor do orçamento aprovado (R$)</label>
+        <input type="number" step="0.01" min="0" id="valor_orcamento" name="valor_orcamento"
+               value="{{ old('valor_orcamento', $projeto?->valor_orcamento) }}"
+               class="form-control @error('valor_orcamento') is-invalid @enderror" placeholder="Opcional">
+        @error('valor_orcamento') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    </div>
+
     <div class="col-12">
         <label class="form-label" for="descricao">Descrição (opcional)</label>
         <textarea id="descricao" name="descricao" rows="3"

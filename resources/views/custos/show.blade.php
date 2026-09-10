@@ -5,6 +5,7 @@
 @php
     $total = $custos['total'];
     $pct = fn ($v) => $total > 0 ? round($v / $total * 100, 1) : 0;
+    $saldo = $projeto->saldoOrcamento();
 @endphp
 
 @section('conteudo')
@@ -57,6 +58,22 @@
     </div>
 
     <div class="cartao p-4">
+        <h2 class="h6 mb-3">Resumo do orçamento</h2>
+        <dl class="lista-dados">
+            <div><dt>Valor do orçamento aprovado</dt><dd>{{ $projeto->valor_orcamento !== null ? 'R$ '.number_format($projeto->valor_orcamento, 2, ',', '.') : 'Não informado' }}</dd></div>
+            <div><dt>Custo total do projeto</dt><dd>R$ {{ number_format($custos['total'], 2, ',', '.') }}</dd></div>
+            @if ($saldo !== null)
+                <div><dt>Saldo disponível</dt><dd>R$ {{ number_format($saldo, 2, ',', '.') }}</dd></div>
+            @endif
+        </dl>
+        @if ($saldo !== null)
+            <div class="alert {{ $saldo >= 0 ? 'alert-success' : 'alert-danger' }} mt-2 mb-0">
+                {{ $saldo >= 0 ? 'Dentro do orçamento aprovado.' : 'Custo acima do orçamento aprovado.' }}
+            </div>
+        @endif
+    </div>
+
+    <div class="cartao p-4 mt-3">
         <h2 class="h6 mb-3">Mão de obra</h2>
         <form method="POST" action="{{ route('projetos.horas.store', $projeto) }}" class="row g-3">
             @csrf

@@ -23,6 +23,7 @@ class ProjetoFactory extends Factory
             'data_inicio' => fake()->optional()->dateTimeBetween('-2 months', 'now'),
             'previsao_entrega' => fake()->optional()->dateTimeBetween('now', '+3 months'),
             'descricao' => fake()->optional()->sentence(),
+            'valor_orcamento' => fake()->optional()->randomFloat(2, 2000, 30000),
         ];
     }
 

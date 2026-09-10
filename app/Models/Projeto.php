@@ -24,6 +24,7 @@ class Projeto extends Model
         'data_inicio',
         'previsao_entrega',
         'descricao',
+        'valor_orcamento',
     ];
 
     protected function casts(): array
@@ -31,6 +32,7 @@ class Projeto extends Model
         return [
             'data_inicio' => 'date',
             'previsao_entrega' => 'date',
+            'valor_orcamento' => 'decimal:2',
         ];
     }
 
@@ -134,5 +136,22 @@ class Projeto extends Model
         return (float) $this->despesas
             ->where('tipo', Despesa::TIPO_DESLOCAMENTO)
             ->sum('valor');
+    }
+
+    // Custo total do projeto (RF41): materiais + mão de obra + despesas.
+    public function custoTotal(): float
+    {
+        return $this->custoMateriais() + $this->custoMaoDeObra() + $this->custoDespesas();
+    }
+
+    // Saldo do orçamento aprovado (RF40): valor aprovado menos o custo total.
+    // Null quando não há orçamento aprovado informado.
+    public function saldoOrcamento(): ?float
+    {
+        if ($this->valor_orcamento === null) {
+            return null;
+        }
+
+        return (float) $this->valor_orcamento - $this->custoTotal();
     }
 }
