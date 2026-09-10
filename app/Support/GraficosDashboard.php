@@ -24,7 +24,8 @@ class GraficosDashboard
                     ->whereMonth('concluido_em', $mes->month)
                     ->sum('valor_orcamento');
 
-                return ['rotulo' => $mes->format('m/Y'), 'valor' => (float) $total];
+                // Mês abreviado em português (locale pt_BR), ex. "set/26".
+                return ['rotulo' => $mes->translatedFormat('M/y'), 'valor' => (float) $total];
             });
 
         return [

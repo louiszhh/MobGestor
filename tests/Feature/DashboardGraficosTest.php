@@ -24,7 +24,8 @@ class DashboardGraficosTest extends TestCase
 
         $this->assertCount(6, $grafico['rotulos']);
         $this->assertCount(6, $grafico['valores']);
-        $this->assertSame(now()->format('m/Y'), end($grafico['rotulos']));
+        // Rótulo em português (locale pt_BR), ex. "set/26".
+        $this->assertSame(now()->translatedFormat('M/y'), end($grafico['rotulos']));
     }
 
     public function test_faturamento_soma_valor_orcamento_dos_projetos_concluidos_no_mes(): void
