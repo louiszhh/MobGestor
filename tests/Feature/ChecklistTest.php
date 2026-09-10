@@ -18,6 +18,16 @@ class ChecklistTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Usuário logado que tem um cadastro de funcionário vinculado, exigido para
+    // confirmar itens do checklist (RF33).
+    private function usuarioComFuncionario(): User
+    {
+        $usuario = User::factory()->create();
+        Funcionario::factory()->comAcesso($usuario)->create();
+
+        return $usuario;
+    }
+
     public function test_lista_de_producao_exige_autenticacao(): void
     {
         $this->get(route('producao.index'))->assertRedirect(route('login'));
@@ -100,7 +110,7 @@ class ChecklistTest extends TestCase
             'status' => 'pendente',
         ]);
 
-        $this->actingAs(User::factory()->create())
+        $this->actingAs($this->usuarioComFuncionario())
             ->patch(route('producao.itens.marcar', [$projeto, $item]), ['quantidade_concluida' => 4]);
 
         $this->assertDatabaseHas('checklist_itens', [
@@ -120,7 +130,7 @@ class ChecklistTest extends TestCase
         ]);
 
         // Sem quantidade informada, conclui o item inteiro.
-        $this->actingAs(User::factory()->create())
+        $this->actingAs($this->usuarioComFuncionario())
             ->patch(route('producao.itens.marcar', [$projeto, $item]), []);
 
         $this->assertDatabaseHas('checklist_itens', [
@@ -141,7 +151,7 @@ class ChecklistTest extends TestCase
             'quantidade_concluida' => 5,
             'status' => 'em_andamento',
         ]);
-        $usuario = User::factory()->create();
+        $usuario = $this->usuarioComFuncionario();
 
         $this->actingAs($usuario)
             ->patch(route('producao.itens.marcar', [$projeto, $item]), ['quantidade_concluida' => 20]);
@@ -170,7 +180,7 @@ class ChecklistTest extends TestCase
             'status' => 'pendente',
         ]);
 
-        $this->actingAs(User::factory()->create())
+        $this->actingAs($this->usuarioComFuncionario())
             ->patch(route('producao.itens.marcar', [$projeto, $item]), ['quantidade_concluida' => 30])
             ->assertSessionHasErrors('quantidade_concluida');
 
@@ -189,7 +199,7 @@ class ChecklistTest extends TestCase
             'status' => 'em_andamento',
         ]);
 
-        $this->actingAs(User::factory()->create())
+        $this->actingAs($this->usuarioComFuncionario())
             ->patch(route('producao.itens.marcar', [$projeto, $item]), ['quantidade_concluida' => 3])
             ->assertSessionHasErrors('quantidade_concluida');
 
@@ -215,6 +225,34 @@ class ChecklistTest extends TestCase
         $this->assertNotNull($item->confirmado_em);
     }
 
+    public function test_marcar_bloqueia_usuario_sem_funcionario_vinculado(): void
+    {
+        $projeto = Projeto::factory()->create();
+        $material = Material::factory()->create(['unidade' => 'un', 'estoque_atual' => 50]);
+        $item = ItemChecklist::factory()->create([
+            'projeto_id' => $projeto->id,
+            'material_id' => $material->id,
+            'quantidade_total' => 10,
+            'quantidade_concluida' => 0,
+            'status' => 'pendente',
+        ]);
+
+        // Usuário sem cadastro de funcionário vinculado (RF33).
+        $this->actingAs(User::factory()->create())
+            ->patch(route('producao.itens.marcar', [$projeto, $item]), ['quantidade_concluida' => 4])
+            ->assertSessionHasErrors('funcionario');
+
+        // Nada foi salvo: item intacto, estoque intacto, sem movimentação.
+        $this->assertDatabaseHas('checklist_itens', [
+            'id' => $item->id,
+            'quantidade_concluida' => 0,
+            'status' => 'pendente',
+            'responsavel_id' => null,
+        ]);
+        $this->assertDatabaseHas('materiais', ['id' => $material->id, 'estoque_atual' => 50]);
+        $this->assertDatabaseCount('movimentacoes_estoque', 0);
+    }
+
     public function test_item_de_etapa_sem_quantidade_funciona_como_booleano(): void
     {
         $projeto = Projeto::factory()->create();
@@ -224,14 +262,14 @@ class ChecklistTest extends TestCase
             'status' => 'pendente',
         ]);
 
-        $this->actingAs(User::factory()->create())
+        $this->actingAs($this->usuarioComFuncionario())
             ->patch(route('producao.itens.marcar', [$projeto, $item]), []);
 
         $this->assertDatabaseHas('checklist_itens', ['id' => $item->id, 'status' => 'concluido']);
         $this->assertDatabaseCount('movimentacoes_estoque', 0);
 
         // Reabrir volta para pendente.
-        $this->actingAs(User::factory()->create())
+        $this->actingAs($this->usuarioComFuncionario())
             ->patch(route('producao.itens.marcar', [$projeto, $item]), ['concluido' => 0]);
 
         $this->assertDatabaseHas('checklist_itens', ['id' => $item->id, 'status' => 'pendente', 'responsavel_id' => null]);

@@ -82,6 +82,17 @@ class ChecklistController extends Controller
     {
         abort_unless($item->projeto_id === $projeto->id, 404);
 
+        // RF33: quem confirma um item precisa ter um cadastro de funcionário
+        // vinculado ao usuário logado. Sem vínculo, a ação é bloqueada e nada é
+        // salvo (vale para funcionário e administrador).
+        $responsavel = Funcionario::where('user_id', $request->user()->id)->first();
+
+        if ($responsavel === null) {
+            throw ValidationException::withMessages([
+                'funcionario' => 'Sua conta não está vinculada a um cadastro de funcionário, procure um administrador antes de confirmar itens do checklist.',
+            ]);
+        }
+
         $dados = $request->validate([
             'quantidade_concluida' => ['nullable', 'numeric', 'min:0'],
             'concluido' => ['nullable', 'boolean'],
@@ -107,11 +118,8 @@ class ChecklistController extends Controller
 
         $delta = $nova - $anterior;
         $novoStatus = $item->statusDerivado($nova);
-        // RF33: funcionário logado como responsável. Fica nulo se o usuário
-        // logado não tiver um cadastro de funcionário vinculado.
-        $responsavelId = Funcionario::where('user_id', $request->user()->id)->value('id');
 
-        DB::transaction(function () use ($item, $nova, $delta, $request, $responsavelId, $novoStatus) {
+        DB::transaction(function () use ($item, $nova, $delta, $request, $responsavel, $novoStatus) {
             // RF32 + RNF14: baixa de estoque do material usado, pela diferença.
             if ($delta > 0 && $item->material_id && $item->temQuantidade()) {
                 MovimentacaoDeEstoque::registrarSaida(
@@ -128,7 +136,7 @@ class ChecklistController extends Controller
                 'quantidade_concluida' => $item->temQuantidade() ? $nova : 0,
                 'status' => $novoStatus,
                 // RF33: quem confirmou e quando, enquanto o item tem progresso.
-                'responsavel_id' => $registrouProgresso ? $responsavelId : null,
+                'responsavel_id' => $registrouProgresso ? $responsavel->id : null,
                 'confirmado_em' => $registrouProgresso ? now() : null,
             ]);
         });
