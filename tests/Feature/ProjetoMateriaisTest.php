@@ -198,13 +198,44 @@ class ProjetoMateriaisTest extends TestCase
     public function test_vinculo_sem_quantidade_prevista_e_rejeitado(): void
     {
         $projeto = Projeto::factory()->create();
-        $material = Material::factory()->create();
+        $material = $this->material();
 
         $this->actingAs(User::factory()->create())
             ->post(route('projetos.materiais.store', $projeto), ['material_id' => $material->id])
             ->assertSessionHasErrors('quantidade_prevista');
 
         $this->assertDatabaseCount('projeto_material', 0);
+    }
+
+    // Material comum (unidade diferente de 'm'): a calculadora de fita não age,
+    // então a quantidade prevista é obrigatória mesmo com a validação nullable.
+    public function test_material_comum_sem_calculadora_exige_quantidade_manual(): void
+    {
+        $projeto = Projeto::factory()->create();
+        $chapa = $this->material(['nome' => 'Chapa MDF Branco', 'unidade' => 'un', 'estoque_atual' => 50]);
+
+        $resposta = $this->actingAs(User::factory()->create())
+            ->post(route('projetos.materiais.store', $projeto), [
+                'material_id' => $chapa->id,
+                // sem quantidade_prevista e sem nenhum campo fita_*
+            ]);
+
+        $resposta->assertSessionHasErrors('quantidade_prevista');
+        $this->assertDatabaseCount('projeto_material', 0);
+
+        // Com a quantidade informada, o vínculo passa normalmente.
+        $this->actingAs(User::factory()->create())
+            ->post(route('projetos.materiais.store', $projeto), [
+                'material_id' => $chapa->id,
+                'quantidade_prevista' => 12,
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('projeto_material', [
+            'projeto_id' => $projeto->id,
+            'material_id' => $chapa->id,
+            'quantidade_prevista' => 12,
+        ]);
     }
 
     public function test_desvincula_material_e_libera_a_reserva(): void
