@@ -186,13 +186,25 @@ class ProjetoMateriaisTest extends TestCase
         $this->assertDatabaseCount('projeto_material', 1);
     }
 
-    public function test_vinculo_valida_campos_obrigatorios(): void
+    public function test_vinculo_valida_material_obrigatorio(): void
     {
         $projeto = Projeto::factory()->create();
 
         $this->actingAs(User::factory()->create())
             ->post(route('projetos.materiais.store', $projeto), [])
-            ->assertSessionHasErrors(['material_id', 'quantidade_prevista']);
+            ->assertSessionHasErrors('material_id');
+    }
+
+    public function test_vinculo_sem_quantidade_prevista_e_rejeitado(): void
+    {
+        $projeto = Projeto::factory()->create();
+        $material = Material::factory()->create();
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('projetos.materiais.store', $projeto), ['material_id' => $material->id])
+            ->assertSessionHasErrors('quantidade_prevista');
+
+        $this->assertDatabaseCount('projeto_material', 0);
     }
 
     public function test_desvincula_material_e_libera_a_reserva(): void

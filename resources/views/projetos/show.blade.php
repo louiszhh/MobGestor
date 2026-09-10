@@ -66,7 +66,7 @@
     @elseif ($aba === 'materiais')
         <div class="cartao p-4 mt-3">
             <h2 class="h6 mb-3">Vincular material ao projeto</h2>
-            <form method="POST" action="{{ route('projetos.materiais.store', $projeto) }}" class="row g-3">
+            <form method="POST" action="{{ route('projetos.materiais.store', $projeto) }}" class="row g-3" id="formulario-vincular-material">
                 @csrf
                 <div class="col-md-6">
                     <label class="form-label" for="material_id">Material</label>
@@ -74,7 +74,8 @@
                             class="form-select @error('material_id') is-invalid @enderror" required>
                         <option value="">Selecione um material</option>
                         @foreach ($materiaisDisponiveis as $material)
-                            <option value="{{ $material->id }}" @selected(old('material_id') == $material->id)>
+                            <option value="{{ $material->id }}" data-unidade="{{ $material->unidade }}"
+                                    @selected(old('material_id') == $material->id)>
                                 {{ $material->nome }}{{ $material->especificacao ? ' - '.$material->especificacao : '' }}
                                 (disponível {{ $material->quantidadeDisponivelParaReserva() + 0 }} {{ $material->unidade }})
                             </option>
@@ -86,14 +87,91 @@
                     <label class="form-label" for="quantidade_prevista">Quantidade prevista</label>
                     <input type="number" step="0.001" min="0.001" id="quantidade_prevista" name="quantidade_prevista"
                            value="{{ old('quantidade_prevista') }}"
-                           class="form-control @error('quantidade_prevista') is-invalid @enderror" required>
+                           class="form-control @error('quantidade_prevista') is-invalid @enderror">
                     @error('quantidade_prevista') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
                 <div class="col-md-3 d-flex align-items-end">
                     <button type="submit" class="btn btn-outline-primary w-100">Adicionar e reservar</button>
                 </div>
+
+                {{-- RF38, RF39: aparece só quando o material é em metro (fita de borda).
+                     A metragem calculada preenche a quantidade prevista, que segue editável. --}}
+                <fieldset class="col-12 border rounded p-3" id="calculadora-fita" hidden>
+                    <legend class="h6 float-none">Calculadora de fita de borda</legend>
+                    <div class="row g-3">
+                        <div class="col-md-2">
+                            <label class="form-label" for="fita_comprimento">Comprimento da peça (m)</label>
+                            <input type="number" step="0.001" min="0" id="fita_comprimento" name="fita_comprimento"
+                                   value="{{ old('fita_comprimento') }}" class="form-control">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label" for="fita_largura">Largura da peça (m)</label>
+                            <input type="number" step="0.001" min="0" id="fita_largura" name="fita_largura"
+                                   value="{{ old('fita_largura') }}" class="form-control">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label" for="fita_lados_compridos">Lados compridos com fita</label>
+                            <select id="fita_lados_compridos" name="fita_lados_compridos" class="form-select">
+                                @for ($i = 0; $i <= 2; $i++)
+                                    <option value="{{ $i }}" @selected(old('fita_lados_compridos', 2) == $i)>{{ $i }}</option>
+                                @endfor
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label" for="fita_lados_curtos">Lados curtos com fita</label>
+                            <select id="fita_lados_curtos" name="fita_lados_curtos" class="form-select">
+                                @for ($i = 0; $i <= 2; $i++)
+                                    <option value="{{ $i }}" @selected(old('fita_lados_curtos', 2) == $i)>{{ $i }}</option>
+                                @endfor
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label" for="fita_pecas">Peças iguais</label>
+                            <input type="number" step="1" min="1" id="fita_pecas" name="fita_pecas"
+                                   value="{{ old('fita_pecas', 1) }}" class="form-control">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <span class="form-text">Metragem sugerida: <strong id="fita-metragem">0</strong> m</span>
+                        </div>
+                    </div>
+                </fieldset>
             </form>
         </div>
+
+        <script>
+            (function () {
+                const selectMaterial = document.getElementById('material_id');
+                const calculadora = document.getElementById('calculadora-fita');
+                const campoQuantidade = document.getElementById('quantidade_prevista');
+                const saidaMetragem = document.getElementById('fita-metragem');
+                const campos = ['fita_comprimento', 'fita_largura', 'fita_lados_compridos', 'fita_lados_curtos', 'fita_pecas']
+                    .map((id) => document.getElementById(id));
+
+                function unidadeSelecionada() {
+                    return selectMaterial.options[selectMaterial.selectedIndex]?.dataset.unidade ?? '';
+                }
+
+                function calcular() {
+                    const [comprimento, largura, ladosCompridos, ladosCurtos, pecas] = campos.map((c) => parseFloat(c.value) || 0);
+                    const metragem = Math.round((ladosCompridos * comprimento + ladosCurtos * largura) * Math.max(1, pecas) * 1000) / 1000;
+                    saidaMetragem.textContent = metragem;
+                    if (metragem > 0) {
+                        campoQuantidade.value = metragem;
+                    }
+                }
+
+                function alternarCalculadora() {
+                    calculadora.hidden = unidadeSelecionada() !== 'm';
+                    if (!calculadora.hidden) {
+                        calcular();
+                    }
+                }
+
+                selectMaterial.addEventListener('change', alternarCalculadora);
+                campos.forEach((c) => c.addEventListener('input', calcular));
+                alternarCalculadora();
+            })();
+        </script>
 
         @include('projetos.partials.materiais-lista', ['editavel' => true])
 
