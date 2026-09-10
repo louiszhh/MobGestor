@@ -25,6 +25,7 @@ class Projeto extends Model
         'previsao_entrega',
         'descricao',
         'valor_orcamento',
+        'concluido_em',
     ];
 
     protected function casts(): array
@@ -33,7 +34,25 @@ class Projeto extends Model
             'data_inicio' => 'date',
             'previsao_entrega' => 'date',
             'valor_orcamento' => 'decimal:2',
+            'concluido_em' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Mantém concluido_em em sincronia com o status: preenche ao concluir,
+        // limpa se o projeto sair do status 'concluido' (RF43).
+        static::saving(function (Projeto $projeto): void {
+            if (! $projeto->isDirty('status')) {
+                return;
+            }
+
+            if ($projeto->status === 'concluido') {
+                $projeto->concluido_em ??= now();
+            } else {
+                $projeto->concluido_em = null;
+            }
+        });
     }
 
     // Situações do projeto, na ordem do ciclo de vida da marcenaria.
