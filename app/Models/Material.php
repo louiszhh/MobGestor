@@ -80,6 +80,13 @@ class Material extends Model
         );
     }
 
+    // Materiais cuja situacaoEstoque() não é 'disponivel' (estoque baixo ou
+    // zerado), usada no indicador de alerta do dashboard (RF42).
+    public function scopeEstoqueEmAlerta(Builder $query): Builder
+    {
+        return $query->whereColumn('estoque_atual', '<=', 'estoque_minimo');
+    }
+
     public function movimentacoes(): HasMany
     {
         return $this->hasMany(MovimentacaoEstoque::class);
