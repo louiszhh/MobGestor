@@ -57,20 +57,42 @@
         </div>
     </div>
 
-    <div class="cartao p-4">
-        <h2 class="h6 mb-3">Resumo do orçamento</h2>
-        <dl class="lista-dados">
-            <div><dt>Valor do orçamento aprovado</dt><dd>{{ $projeto->valor_orcamento !== null ? 'R$ '.number_format($projeto->valor_orcamento, 2, ',', '.') : 'Não informado' }}</dd></div>
-            <div><dt>Custo total do projeto</dt><dd>R$ {{ number_format($custos['total'], 2, ',', '.') }}</dd></div>
-            @if ($saldo !== null)
-                <div><dt>Saldo disponível</dt><dd>R$ {{ number_format($saldo, 2, ',', '.') }}</dd></div>
-            @endif
-        </dl>
-        @if ($saldo !== null)
-            <div class="alert {{ $saldo >= 0 ? 'alert-success' : 'alert-danger' }} mt-2 mb-0">
-                {{ $saldo >= 0 ? 'Dentro do orçamento aprovado.' : 'Custo acima do orçamento aprovado.' }}
+    <div class="painel-detalhe">
+        <div class="cartao p-4">
+            <h2 class="h6 mb-3">Detalhamento dos custos</h2>
+            <div class="table-responsive">
+                <table class="tabela">
+                    <thead>
+                        <tr><th>Categoria</th><th>Valor</th><th>% do total</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Materiais</td><td>R$ {{ number_format($custos['materiais'], 2, ',', '.') }}</td><td>{{ $pct($custos['materiais']) }}%</td></tr>
+                        <tr><td>Mão de obra</td><td>R$ {{ number_format($custos['mao_de_obra'], 2, ',', '.') }}</td><td>{{ $pct($custos['mao_de_obra']) }}%</td></tr>
+                        <tr><td>Deslocamento (frete)</td><td>R$ {{ number_format($custos['deslocamento'], 2, ',', '.') }}</td><td>{{ $pct($custos['deslocamento']) }}%</td></tr>
+                        <tr><td>Outras despesas</td><td>R$ {{ number_format($custos['despesas'] - $custos['deslocamento'], 2, ',', '.') }}</td><td>{{ $pct($custos['despesas'] - $custos['deslocamento']) }}%</td></tr>
+                    </tbody>
+                    <tfoot>
+                        <tr><td class="fw-bold">Total geral</td><td class="fw-bold">R$ {{ number_format($custos['total'], 2, ',', '.') }}</td><td class="fw-bold">100%</td></tr>
+                    </tfoot>
+                </table>
             </div>
-        @endif
+        </div>
+
+        <div class="cartao p-4">
+            <h2 class="h6 mb-3">Resumo do orçamento</h2>
+            <dl class="lista-dados">
+                <div><dt>Valor do orçamento aprovado</dt><dd>{{ $projeto->valor_orcamento !== null ? 'R$ '.number_format($projeto->valor_orcamento, 2, ',', '.') : 'Não informado' }}</dd></div>
+                <div><dt>Custo total do projeto</dt><dd>R$ {{ number_format($custos['total'], 2, ',', '.') }}</dd></div>
+                @if ($saldo !== null)
+                    <div><dt>Saldo disponível</dt><dd>R$ {{ number_format($saldo, 2, ',', '.') }}</dd></div>
+                @endif
+            </dl>
+            @if ($saldo !== null)
+                <div class="alert {{ $saldo >= 0 ? 'alert-success' : 'alert-danger' }} mt-2 mb-0">
+                    {{ $saldo >= 0 ? 'Dentro do orçamento aprovado.' : 'Custo acima do orçamento aprovado.' }}
+                </div>
+            @endif
+        </div>
     </div>
 
     <div class="cartao p-4 mt-3">

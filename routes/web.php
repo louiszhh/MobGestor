@@ -10,6 +10,7 @@ use App\Http\Controllers\FuncionarioController;
 use App\Http\Controllers\HoraExtraController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\MeusProjetosController;
+use App\Http\Controllers\OrcamentoController;
 use App\Http\Controllers\ProjetoController;
 use App\Http\Controllers\ProjetoMaterialController;
 use App\Http\Controllers\MovimentacaoEstoqueController;
@@ -55,6 +56,9 @@ Route::middleware('auth')->group(function () {
     // Vinculo de materiais ao projeto (RF22-RF24), com verificacao de estoque.
     Route::post('projetos/{projeto}/materiais', [ProjetoMaterialController::class, 'store'])->name('projetos.materiais.store');
     Route::delete('projetos/{projeto}/materiais/{material}', [ProjetoMaterialController::class, 'destroy'])->name('projetos.materiais.destroy');
+
+    // Visao geral dos orcamentos: valor aprovado x custo total por projeto (RF40).
+    Route::get('orcamentos', [OrcamentoController::class, 'index'])->name('orcamentos.index');
 
     // Custos e orcamento do projeto (RF34-RF41). Precisa vir antes do resource.
     Route::get('projetos/{projeto}/custos', [CustoController::class, 'show'])->name('projetos.custos.show');
