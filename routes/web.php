@@ -11,6 +11,7 @@ use App\Http\Controllers\HoraExtraController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\MeusProjetosController;
 use App\Http\Controllers\OrcamentoController;
+use App\Http\Controllers\RelatorioController;
 use App\Http\Controllers\ProjetoController;
 use App\Http\Controllers\ProjetoMaterialController;
 use App\Http\Controllers\MovimentacaoEstoqueController;
@@ -59,6 +60,9 @@ Route::middleware('auth')->group(function () {
 
     // Visao geral dos orcamentos: valor aprovado x custo total por projeto (RF40).
     Route::get('orcamentos', [OrcamentoController::class, 'index'])->name('orcamentos.index');
+
+    // Relatorios (RF43): graficos, status dos projetos e materiais mais usados.
+    Route::get('relatorios', [RelatorioController::class, 'index'])->name('relatorios.index');
 
     // Custos e orcamento do projeto (RF34-RF41). Precisa vir antes do resource.
     Route::get('projetos/{projeto}/custos', [CustoController::class, 'show'])->name('projetos.custos.show');
