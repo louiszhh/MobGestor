@@ -87,6 +87,11 @@ class Projeto extends Model
         return $this->hasMany(Despesa::class);
     }
 
+    public function horasTrabalhadas(): HasMany
+    {
+        return $this->hasMany(HoraTrabalhada::class);
+    }
+
     // Percentual de conclusão do checklist do projeto (itens concluídos / total).
     public function progressoChecklist(): int
     {
@@ -108,6 +113,13 @@ class Projeto extends Model
         return (float) $this->materiais->sum(
             fn (Material $material) => (float) $material->pivot->quantidade_prevista * (float) $material->custo_unitario
         );
+    }
+
+    // Custo de mão de obra (RF35): total de horas trabalhadas no projeto x valor
+    // da hora configurado (mesmo valor usado nas horas extras).
+    public function custoMaoDeObra(): float
+    {
+        return (float) $this->horasTrabalhadas->sum('quantidade_horas') * Configuracao::valorHora();
     }
 
     // Total das despesas adicionais do projeto (RF36).

@@ -56,8 +56,10 @@ Route::middleware('auth')->group(function () {
     Route::post('projetos/{projeto}/materiais', [ProjetoMaterialController::class, 'store'])->name('projetos.materiais.store');
     Route::delete('projetos/{projeto}/materiais/{material}', [ProjetoMaterialController::class, 'destroy'])->name('projetos.materiais.destroy');
 
-    // Custos e orcamento do projeto (RF36-RF41). Precisa vir antes do resource.
+    // Custos e orcamento do projeto (RF34-RF41). Precisa vir antes do resource.
     Route::get('projetos/{projeto}/custos', [CustoController::class, 'show'])->name('projetos.custos.show');
+    Route::post('projetos/{projeto}/horas', [CustoController::class, 'storeHora'])->name('projetos.horas.store');
+    Route::delete('projetos/{projeto}/horas/{hora}', [CustoController::class, 'destroyHora'])->name('projetos.horas.destroy');
     Route::post('projetos/{projeto}/despesas', [CustoController::class, 'storeDespesa'])->name('projetos.despesas.store');
     Route::delete('projetos/{projeto}/despesas/{despesa}', [CustoController::class, 'destroyDespesa'])->name('projetos.despesas.destroy');
 
