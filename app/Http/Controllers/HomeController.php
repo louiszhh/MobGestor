@@ -8,6 +8,7 @@ use App\Models\HoraTrabalhada;
 use App\Models\Material;
 use App\Models\MovimentacaoEstoque;
 use App\Models\Projeto;
+use App\Support\GraficosDashboard;
 use Illuminate\Support\Facades\DB;
 
 // Dashboard com indicadores gerais (RF42) e gráficos (RF43).
@@ -29,6 +30,8 @@ class HomeController extends Controller
             ],
             'projetosRecentes' => Projeto::with('cliente')->latest()->take(6)->get(),
             'alertasEstoque' => Material::estoqueEmAlerta()->orderBy('estoque_atual')->take(5)->get(),
+            'graficoFaturamento' => GraficosDashboard::faturamentoUltimosMeses(),
+            'graficoCustos' => GraficosDashboard::distribuicaoCustos(),
         ]);
     }
 

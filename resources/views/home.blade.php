@@ -56,6 +56,17 @@
 
     <div class="painel-detalhe">
         <div class="cartao p-4">
+            <h2 class="h6 mb-3">Faturamento nos últimos 6 meses</h2>
+            <canvas id="grafico-faturamento" height="200"></canvas>
+        </div>
+        <div class="cartao p-4">
+            <h2 class="h6 mb-3">Distribuição dos custos</h2>
+            <canvas id="grafico-custos" height="200"></canvas>
+        </div>
+    </div>
+
+    <div class="painel-detalhe mt-3">
+        <div class="cartao p-4">
             <div class="barra-ferramentas justify-content-between">
                 <strong>Projetos recentes</strong>
                 <a href="{{ route('projetos.index') }}" class="btn btn-link px-1">Ver todos</a>
@@ -101,4 +112,12 @@
             </div>
         </div>
     </div>
+
+    <script type="application/json" id="dados-graficos">
+        @json(['faturamento' => $graficoFaturamento, 'custos' => $graficoCustos])
+    </script>
 @endsection
+
+@push('scripts')
+    @vite('resources/js/dashboard.js')
+@endpush
