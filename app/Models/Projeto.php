@@ -82,6 +82,11 @@ class Projeto extends Model
         return $this->hasMany(ItemChecklist::class);
     }
 
+    public function despesas(): HasMany
+    {
+        return $this->hasMany(Despesa::class);
+    }
+
     // Percentual de conclusão do checklist do projeto (itens concluídos / total).
     public function progressoChecklist(): int
     {
@@ -94,11 +99,28 @@ class Projeto extends Model
         return (int) round($this->itensChecklist->where('status', 'concluido')->count() / $total * 100);
     }
 
-    // Custo previsto dos materiais vinculados: quantidade prevista x custo unitário.
+    // Todos os totais de custo são calculados ao vivo a partir dos dados
+    // relacionados, nunca guardados em coluna (evita número desatualizado).
+
+    // Custo previsto dos materiais vinculados: quantidade prevista x custo unitário (RF40).
     public function custoMateriais(): float
     {
         return (float) $this->materiais->sum(
             fn (Material $material) => (float) $material->pivot->quantidade_prevista * (float) $material->custo_unitario
         );
+    }
+
+    // Total das despesas adicionais do projeto (RF36).
+    public function custoDespesas(): float
+    {
+        return (float) $this->despesas->sum('valor');
+    }
+
+    // Custo total de deslocamento (RF37): despesas de tipo 'frete'.
+    public function custoDeslocamento(): float
+    {
+        return (float) $this->despesas
+            ->where('tipo', Despesa::TIPO_DESLOCAMENTO)
+            ->sum('valor');
     }
 }
