@@ -79,6 +79,51 @@ class MateriaisCadastroTest extends TestCase
         $this->assertDatabaseCount('materiais', 0);
     }
 
+    public function test_cadastro_rejeita_unidade_fora_da_lista(): void
+    {
+        $usuario = User::factory()->create();
+
+        // 'M' maiusculo e 'metro' quebravam a deteccao da calculadora de fita
+        // quando a unidade era texto livre, agora nem entram.
+        foreach (['M', 'metro', 'mt', 'caixa'] as $unidadeInvalida) {
+            $this->actingAs($usuario)
+                ->post(route('materiais.store'), $this->dadosValidos(['unidade' => $unidadeInvalida]))
+                ->assertSessionHasErrors('unidade');
+        }
+
+        $this->assertDatabaseCount('materiais', 0);
+    }
+
+    public function test_cadastro_aceita_as_tres_unidades_da_lista(): void
+    {
+        $usuario = User::factory()->create();
+
+        foreach (['un', 'm', 'par'] as $indice => $unidade) {
+            $this->actingAs($usuario)
+                ->post(route('materiais.store'), $this->dadosValidos([
+                    'nome' => 'Material '.$indice,
+                    'unidade' => $unidade,
+                ]))
+                ->assertSessionHasNoErrors();
+
+            $this->assertDatabaseHas('materiais', ['nome' => 'Material '.$indice, 'unidade' => $unidade]);
+        }
+    }
+
+    public function test_formulario_oferece_unidade_como_selecao_e_nao_texto_livre(): void
+    {
+        $resposta = $this->actingAs(User::factory()->create())
+            ->get(route('materiais.create'));
+
+        $resposta->assertOk()
+            ->assertSee('<select id="unidade" name="unidade"', false)
+            ->assertDontSee('<input type="text" id="unidade"', false);
+
+        foreach (Material::UNIDADES as $unidade) {
+            $resposta->assertSee('<option value="'.$unidade.'"', false);
+        }
+    }
+
     public function test_atualiza_material_existente(): void
     {
         $material = Material::factory()->create(['nome' => 'Nome Antigo']);

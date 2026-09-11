@@ -52,8 +52,14 @@
 
     <div class="col-md-4">
         <label class="form-label" for="unidade">Unidade</label>
-        <input type="text" id="unidade" name="unidade" value="{{ old('unidade', $material?->unidade) }}"
-               class="form-control @error('unidade') is-invalid @enderror" placeholder="un, m, par" required>
+        <select id="unidade" name="unidade" class="form-select @error('unidade') is-invalid @enderror" required>
+            <option value="">Selecione...</option>
+            @foreach ($unidades as $unidade)
+                <option value="{{ $unidade }}" @selected(old('unidade', $material?->unidade) === $unidade)>
+                    {{ $unidade }}
+                </option>
+            @endforeach
+        </select>
         @error('unidade') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 
@@ -96,18 +102,18 @@
 </div>
 
 <script>
-    // "Unidade" e texto livre, entao o step dos campos de quantidade precisa
-    // reagir ao que for digitado (so metro aceita fracao, ver RF11-RF14).
+    // So metro aceita quantidade fracionada, entao o step dos campos de
+    // quantidade acompanha a unidade escolhida (ver RF11-RF14).
     (function () {
         const campoUnidade = document.getElementById('unidade');
         const camposQuantidade = [document.getElementById('estoque_atual'), document.getElementById('estoque_minimo')];
 
         function ajustarStep() {
-            const step = campoUnidade.value.trim() === 'm' ? '0.001' : '1';
+            const step = campoUnidade.value === 'm' ? '0.001' : '1';
             camposQuantidade.forEach((campo) => { campo.step = step; });
         }
 
-        campoUnidade.addEventListener('input', ajustarStep);
+        campoUnidade.addEventListener('change', ajustarStep);
         ajustarStep();
     })();
 </script>

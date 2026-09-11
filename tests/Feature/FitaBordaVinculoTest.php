@@ -132,4 +132,31 @@ class FitaBordaVinculoTest extends TestCase
             ->assertSee('Calculadora de fita de borda')
             ->assertSee('data-unidade="m"', false);
     }
+
+    // Fecha o ciclo: material cadastrado pelo formulário de materiais, com a
+    // unidade vinda da lista fixa, chega ao vínculo de projeto com a grafia que
+    // a calculadora reconhece.
+    public function test_material_cadastrado_com_unidade_m_ativa_a_calculadora(): void
+    {
+        $usuario = User::factory()->create();
+        $projeto = Projeto::factory()->create();
+
+        $this->actingAs($usuario)->post(route('materiais.store'), [
+            'nome' => 'Fita de Borda Nogueira',
+            'categoria' => 'Fita de Borda',
+            'especificacao' => '22mm',
+            'unidade' => 'm',
+            'estoque_atual' => 50,
+            'estoque_minimo' => 10,
+            'custo_unitario' => 2.8,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('m', Material::where('nome', 'Fita de Borda Nogueira')->value('unidade'));
+
+        $this->actingAs($usuario)
+            ->get(route('projetos.show', ['projeto' => $projeto, 'aba' => 'materiais']))
+            ->assertOk()
+            ->assertSee('Calculadora de fita de borda')
+            ->assertSee('data-unidade="m"', false);
+    }
 }

@@ -46,6 +46,7 @@ class MaterialController extends Controller
     {
         return view('materiais.create', [
             'categorias' => Material::CATEGORIAS,
+            'unidades' => Material::UNIDADES,
             // RF15: chegando de um codigo lido/digitado que nao foi encontrado,
             // pre-preenche o campo pra nao precisar digitar de novo.
             'codigoInicial' => $request->query('codigo'),
@@ -76,6 +77,7 @@ class MaterialController extends Controller
         return view('materiais.edit', [
             'material' => $material,
             'categorias' => Material::CATEGORIAS,
+            'unidades' => Material::UNIDADES,
         ]);
     }
 
@@ -119,7 +121,7 @@ class MaterialController extends Controller
                 'nullable', 'string', 'max:255',
                 Rule::unique('materiais', 'codigo')->ignore($material),
             ],
-            'unidade' => ['required', 'string', 'max:20'],
+            'unidade' => ['required', Rule::in(Material::UNIDADES)],
             'estoque_atual' => [
                 'required', 'numeric', 'min:0', 'max:'.self::QUANTIDADE_MAXIMA,
                 new QuantidadeCompativelComUnidade($unidade),

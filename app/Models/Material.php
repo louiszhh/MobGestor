@@ -37,6 +37,15 @@ class Material extends Model
         ];
     }
 
+    // Unidades de medida aceitas. Lista fixa, nao texto livre: a calculadora de
+    // fita de borda (RF38/RF39) e a regra de quantidade fracionada dependem de
+    // comparar a unidade com 'm', entao variacao de grafia quebraria as duas.
+    public const UNIDADES = [
+        'un',
+        'm',
+        'par',
+    ];
+
     // Oito categorias que cobrem os RF01 a RF10 (ver secao 5C do CLAUDE.md).
     public const CATEGORIAS = [
         'Chapas',
