@@ -42,7 +42,8 @@ class ChecklistController extends Controller
 
         return view('producao.show', [
             'projeto' => $projeto,
-            'materiaisDisponiveis' => Material::orderBy('nome')->get(),
+            // Só materiais de fato vinculados ao projeto (RF22), não o catálogo inteiro.
+            'materiaisDisponiveis' => $projeto->materiais->sortBy('nome')->values(),
             'resumo' => [
                 'total' => $itens->count(),
                 'concluidos' => $itens->where('status', 'concluido')->count(),
@@ -61,7 +62,10 @@ class ChecklistController extends Controller
                 'nullable',
                 Rule::exists('ambientes', 'id')->where('projeto_id', $projeto->id),
             ],
-            'material_id' => ['nullable', 'exists:materiais,id'],
+            'material_id' => [
+                'nullable',
+                Rule::exists('projeto_material', 'material_id')->where('projeto_id', $projeto->id),
+            ],
             'quantidade_total' => ['nullable', 'numeric', 'min:0.001'],
         ]);
 

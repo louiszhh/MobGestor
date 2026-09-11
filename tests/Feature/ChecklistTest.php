@@ -87,6 +87,41 @@ class ChecklistTest extends TestCase
         $this->assertDatabaseCount('checklist_itens', 0);
     }
 
+    public function test_tela_do_checklist_so_oferece_materiais_vinculados_ao_projeto(): void
+    {
+        $projeto = Projeto::factory()->create();
+        $vinculado1 = Material::factory()->create(['nome' => 'Chapa Vinculada']);
+        $vinculado2 = Material::factory()->create(['nome' => 'Dobradiça Vinculada']);
+        $foraDoProjeto = Material::factory()->create(['nome' => 'Puxador Fora Do Projeto']);
+        $projeto->materiais()->attach([
+            $vinculado1->id => ['quantidade_prevista' => 10, 'quantidade_reservada' => 10],
+            $vinculado2->id => ['quantidade_prevista' => 5, 'quantidade_reservada' => 5],
+        ]);
+
+        $resposta = $this->actingAs(User::factory()->create())
+            ->get(route('producao.show', $projeto));
+
+        $resposta->assertOk()
+            ->assertSee('Chapa Vinculada')
+            ->assertSee('Dobradiça Vinculada')
+            ->assertDontSee('Puxador Fora Do Projeto');
+    }
+
+    public function test_adicionar_item_rejeita_material_nao_vinculado_ao_projeto(): void
+    {
+        $projeto = Projeto::factory()->create();
+        $foraDoProjeto = Material::factory()->create();
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('producao.itens.store', $projeto), [
+                'descricao' => 'Item qualquer',
+                'material_id' => $foraDoProjeto->id,
+            ])
+            ->assertSessionHasErrors('material_id');
+
+        $this->assertDatabaseCount('checklist_itens', 0);
+    }
+
     public function test_adicionar_item_rejeita_ambiente_de_outro_projeto(): void
     {
         $projeto = Projeto::factory()->create();
