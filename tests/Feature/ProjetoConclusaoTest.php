@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\ItemChecklist;
+use App\Models\Material;
 use App\Models\Projeto;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -60,5 +63,66 @@ class ProjetoConclusaoTest extends TestCase
         $projeto->update(['status' => 'concluido']);
 
         $this->assertTrue($projeto->fresh()->concluido_em->equalTo($data));
+    }
+
+    public function test_concluir_projeto_sem_checklist_desconta_estoque_e_libera_reserva(): void
+    {
+        $material = Material::factory()->create(['estoque_atual' => 100]);
+        $projeto = Projeto::factory()->comStatus('producao')->create();
+        $projeto->materiais()->attach($material->id, [
+            'quantidade_prevista' => 30,
+            'quantidade_reservada' => 30,
+        ]);
+
+        $this->actingAs(User::factory()->create());
+        $projeto->update(['status' => 'concluido']);
+
+        // Nada passou pelo checklist: a diferença inteira (30) é descontada agora.
+        $this->assertDatabaseHas('materiais', ['id' => $material->id, 'estoque_atual' => 70]);
+        $this->assertDatabaseHas('projeto_material', [
+            'projeto_id' => $projeto->id,
+            'material_id' => $material->id,
+            'quantidade_reservada' => 0,
+        ]);
+        $this->assertDatabaseHas('movimentacoes_estoque', [
+            'material_id' => $material->id,
+            'tipo' => 'saida',
+            'quantidade' => 30,
+        ]);
+    }
+
+    public function test_concluir_projeto_com_checklist_parcial_desconta_so_a_diferenca(): void
+    {
+        $material = Material::factory()->create(['estoque_atual' => 100]);
+        $projeto = Projeto::factory()->comStatus('producao')->create();
+        $projeto->materiais()->attach($material->id, [
+            'quantidade_prevista' => 30,
+            'quantidade_reservada' => 30,
+        ]);
+        // 12 dessas 30 já foram baixadas via checklist (RF32), antes da conclusão.
+        ItemChecklist::factory()->create([
+            'projeto_id' => $projeto->id,
+            'material_id' => $material->id,
+            'quantidade_total' => 12,
+            'quantidade_concluida' => 12,
+            'status' => 'concluido',
+        ]);
+        $material->decrement('estoque_atual', 12);
+
+        $this->actingAs(User::factory()->create());
+        $projeto->update(['status' => 'concluido']);
+
+        // Só a diferença (30 - 12 = 18) é descontada na conclusão, não os 30 inteiros.
+        $this->assertDatabaseHas('materiais', ['id' => $material->id, 'estoque_atual' => 70]);
+        $this->assertDatabaseHas('projeto_material', [
+            'projeto_id' => $projeto->id,
+            'material_id' => $material->id,
+            'quantidade_reservada' => 0,
+        ]);
+        $this->assertDatabaseHas('movimentacoes_estoque', [
+            'material_id' => $material->id,
+            'tipo' => 'saida',
+            'quantidade' => 18,
+        ]);
     }
 }

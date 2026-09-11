@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ReconciliadorDeEstoqueProjeto;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -52,6 +53,16 @@ class Projeto extends Model
             } else {
                 $projeto->concluido_em = null;
             }
+        });
+
+        // Reconciliação de estoque ao concluir (não roda na criação, só numa
+        // transição real de status de um projeto já existente).
+        static::updated(function (Projeto $projeto): void {
+            if (! $projeto->wasChanged('status') || $projeto->status !== 'concluido') {
+                return;
+            }
+
+            ReconciliadorDeEstoqueProjeto::reconciliar($projeto);
         });
     }
 
