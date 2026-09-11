@@ -73,6 +73,31 @@
     flex-grow: 1;
 }
 
+// Cada grupo reune os itens de uma area do sistema. Do segundo grupo em diante
+// um divisor separa do anterior.
+.painel__menu-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.painel__menu-grupo + .painel__menu-grupo {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+// Titulo de secao: so separa visualmente, nao e clicavel, entao fica menor e
+// mais apagado que os links para nao competir com eles.
+.painel__menu-titulo {
+    padding: 0 12px 6px;
+    color: #64748b;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
 .painel__menu-item {
     display: flex;
     align-items: center;
@@ -82,7 +107,7 @@
     border-left: 3px solid transparent;
     color: var(--painel-sidebar-fg);
     font-size: 0.85rem;
-    font-weight: 600;
+    font-weight: 500;
     text-decoration: none;
 }
 
@@ -95,6 +120,7 @@
     background-color: var(--painel-sidebar-item-ativo);
     border-left-color: #3b82f6;
     color: #fff;
+    font-weight: 600;
 }
 
 .painel__sidebar-rodape {
@@ -221,7 +247,7 @@
     border-radius: 50%;
     background-color: #334155;
     color: #fff;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 0.85rem;
 }
 

@@ -7,6 +7,7 @@
         'clientes' => '<circle cx="9" cy="9" r="3"/><path d="M4 19c0-2.8 2.2-5 5-5s5 2.2 5 5"/><path d="M15 5.6a2.7 2.7 0 010 5.4"/><path d="M16 14.6c2 .4 3.5 2.2 3.5 4.4"/>',
         'materiais' => '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5"/><line x1="12" y1="12" x2="12" y2="21"/>',
         'estoque' => '<path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/>',
+        'movimentacoes' => '<line x1="7" y1="20" x2="7" y2="4"/><polyline points="4,7 7,4 10,7"/><line x1="17" y1="4" x2="17" y2="20"/><polyline points="14,17 17,20 20,17"/>',
         'funcionarios' => '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
         'producao' => '<rect x="6" y="4" width="12" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="4" rx="1"/><polyline points="8.5,13 11,15.5 15.5,11"/>',
         'relatorios' => '<line x1="4" y1="20" x2="21" y2="20"/><rect x="6" y="11" width="3.2" height="7"/><rect x="11" y="7" width="3.2" height="11"/><rect x="16" y="13" width="3.2" height="5"/>',

@@ -1,20 +1,43 @@
 @php
-    // 'perfis' limita o item a certos perfis; ausente = visível para todos.
-    $itensMenu = [
-        ['rota' => 'home', 'padrao' => 'home', 'label' => 'Dashboard', 'icone' => 'dashboard'],
-        ['rota' => 'projetos.index', 'padrao' => 'projetos.*', 'label' => 'Projetos', 'icone' => 'projetos'],
-        ['rota' => 'orcamentos.index', 'padrao' => 'orcamentos.*', 'label' => 'Orçamentos', 'icone' => 'orcamentos'],
-        ['rota' => 'clientes.index', 'padrao' => 'clientes.*', 'label' => 'Clientes', 'icone' => 'clientes'],
-        ['rota' => 'materiais.index', 'padrao' => 'materiais.*', 'label' => 'Materiais', 'icone' => 'materiais'],
-        ['rota' => 'estoque.index', 'padrao' => 'estoque.*', 'label' => 'Estoque', 'icone' => 'estoque'],
-        ['rota' => 'funcionarios.index', 'padrao' => ['funcionarios.*', 'horas-extras.*'], 'label' => 'Funcionários', 'icone' => 'funcionarios'],
-        ['rota' => 'meus-projetos.index', 'padrao' => 'meus-projetos.*', 'label' => 'Meus projetos', 'icone' => 'projetos', 'perfis' => ['funcionario', 'administrador']],
-        ['rota' => 'producao.index', 'padrao' => 'producao.*', 'label' => 'Produção / Checklist', 'icone' => 'producao'],
-        ['rota' => 'relatorios.index', 'padrao' => 'relatorios.*', 'label' => 'Relatórios', 'icone' => 'relatorios'],
-        ['rota' => 'configuracoes.index', 'padrao' => 'configuracoes.*', 'label' => 'Configurações', 'icone' => 'configuracoes'],
+    // Itens agrupados por area do sistema. 'perfis' limita o item a certos
+    // perfis; ausente = visível para todos.
+    $gruposMenu = [
+        'Operação' => [
+            ['rota' => 'home', 'padrao' => 'home', 'label' => 'Início', 'icone' => 'dashboard'],
+            ['rota' => 'projetos.index', 'padrao' => 'projetos.*', 'label' => 'Projetos', 'icone' => 'projetos'],
+            ['rota' => 'orcamentos.index', 'padrao' => 'orcamentos.*', 'label' => 'Orçamentos', 'icone' => 'orcamentos'],
+        ],
+        'Cadastros' => [
+            ['rota' => 'clientes.index', 'padrao' => 'clientes.*', 'label' => 'Clientes', 'icone' => 'clientes'],
+            // Entrada e saída continuam destacando "Materiais", só o histórico
+            // saiu daqui para o item próprio de Movimentações.
+            ['rota' => 'materiais.index', 'padrao' => ['materiais.index', 'materiais.create', 'materiais.edit', 'materiais.entrada.*', 'materiais.saida.*'], 'label' => 'Materiais', 'icone' => 'materiais'],
+            ['rota' => 'funcionarios.index', 'padrao' => ['funcionarios.*', 'horas-extras.*'], 'label' => 'Funcionários', 'icone' => 'funcionarios'],
+        ],
+        'Estoque' => [
+            ['rota' => 'estoque.index', 'padrao' => 'estoque.*', 'label' => 'Estoque', 'icone' => 'estoque'],
+            ['rota' => 'materiais.movimentacoes.index', 'padrao' => 'materiais.movimentacoes.*', 'label' => 'Movimentações', 'icone' => 'movimentacoes'],
+        ],
+        'Produção' => [
+            ['rota' => 'meus-projetos.index', 'padrao' => 'meus-projetos.*', 'label' => 'Meus projetos', 'icone' => 'projetos', 'perfis' => ['funcionario', 'administrador']],
+            ['rota' => 'producao.index', 'padrao' => 'producao.*', 'label' => 'Produção / Checklist', 'icone' => 'producao'],
+        ],
+        'Gestão' => [
+            ['rota' => 'relatorios.index', 'padrao' => 'relatorios.*', 'label' => 'Relatórios', 'icone' => 'relatorios'],
+            ['rota' => 'configuracoes.index', 'padrao' => 'configuracoes.*', 'label' => 'Configurações', 'icone' => 'configuracoes'],
+        ],
     ];
 
     $perfilAtual = auth()->user()?->perfil;
+
+    // Um grupo sem nenhum item visível para o perfil atual não deve deixar
+    // título e divisor órfãos na tela.
+    $gruposVisiveis = collect($gruposMenu)
+        ->map(fn (array $itens) => array_filter(
+            $itens,
+            fn (array $item) => ! isset($item['perfis']) || in_array($perfilAtual, $item['perfis'], true),
+        ))
+        ->filter(fn (array $itens) => $itens !== []);
 @endphp
 <aside class="painel__sidebar">
     <div class="painel__marca">
@@ -26,16 +49,20 @@
     </div>
 
     <nav class="painel__menu">
-        @foreach ($itensMenu as $item)
-            @continue(isset($item['perfis']) && ! in_array($perfilAtual, $item['perfis'], true))
-            @php
-                $url = \Illuminate\Support\Facades\Route::has($item['rota']) ? route($item['rota']) : '#';
-                $ativo = request()->routeIs(...(array) $item['padrao']);
-            @endphp
-            <a href="{{ $url }}" @class(['painel__menu-item', 'painel__menu-item--ativo' => $ativo])>
-                <span class="painel__menu-icone">@include('layouts.partials.icone', ['nome' => $item['icone']])</span>
-                <span>{{ $item['label'] }}</span>
-            </a>
+        @foreach ($gruposVisiveis as $titulo => $itens)
+            <div class="painel__menu-grupo">
+                <span class="painel__menu-titulo">{{ $titulo }}</span>
+                @foreach ($itens as $item)
+                    @php
+                        $url = \Illuminate\Support\Facades\Route::has($item['rota']) ? route($item['rota']) : '#';
+                        $ativo = request()->routeIs(...(array) $item['padrao']);
+                    @endphp
+                    <a href="{{ $url }}" @class(['painel__menu-item', 'painel__menu-item--ativo' => $ativo])>
+                        <span class="painel__menu-icone">@include('layouts.partials.icone', ['nome' => $item['icone']])</span>
+                        <span>{{ $item['label'] }}</span>
+                    </a>
+                @endforeach
+            </div>
         @endforeach
     </nav>
 
