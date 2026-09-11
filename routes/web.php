@@ -18,8 +18,12 @@ use App\Http\Controllers\MovimentacaoEstoqueController;
 use App\Http\Controllers\SaidaEstoqueController;
 use Illuminate\Support\Facades\Route;
 
+// Ferramenta interna, sem pagina publica: a raiz so encaminha para o login ou
+// para a tela inicial, conforme o usuario ja esteja autenticado ou nao.
 Route::get('/', function () {
-    return view('welcome');
+    return auth()->check()
+        ? redirect()->route('home')
+        : redirect()->route('login');
 });
 
 Auth::routes();
