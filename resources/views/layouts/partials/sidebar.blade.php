@@ -9,13 +9,14 @@
         ],
         'Cadastros' => [
             ['rota' => 'clientes.index', 'padrao' => 'clientes.*', 'label' => 'Clientes', 'icone' => 'clientes'],
-            // Entrada e saída continuam destacando "Materiais", só o histórico
-            // saiu daqui para o item próprio de Movimentações.
-            ['rota' => 'materiais.index', 'padrao' => ['materiais.index', 'materiais.create', 'materiais.edit', 'materiais.entrada.*', 'materiais.saida.*'], 'label' => 'Materiais', 'icone' => 'materiais'],
             ['rota' => 'funcionarios.index', 'padrao' => ['funcionarios.*', 'horas-extras.*'], 'label' => 'Funcionários', 'icone' => 'funcionarios'],
         ],
+        // A tela de materiais é a própria tela de estoque desde o Sprint 1:
+        // mostra estoque atual, mínimo e situação de cada item.
         'Estoque' => [
-            ['rota' => 'estoque.index', 'padrao' => 'estoque.*', 'label' => 'Estoque', 'icone' => 'estoque'],
+            // Entrada e saída continuam destacando "Materiais", só o histórico
+            // tem item próprio em Movimentações.
+            ['rota' => 'materiais.index', 'padrao' => ['materiais.index', 'materiais.create', 'materiais.edit', 'materiais.entrada.*', 'materiais.saida.*'], 'label' => 'Materiais', 'icone' => 'materiais'],
             ['rota' => 'materiais.movimentacoes.index', 'padrao' => 'materiais.movimentacoes.*', 'label' => 'Movimentações', 'icone' => 'movimentacoes'],
         ],
         'Produção' => [

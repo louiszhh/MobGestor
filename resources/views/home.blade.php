@@ -1,11 +1,11 @@
 @extends('layouts.painel')
 
-@section('titulo', 'Dashboard')
+@section('titulo', 'Início')
 
 @section('conteudo')
     <div class="pagina-cabecalho">
         <div>
-            <h1>Dashboard</h1>
+            <h1>Início</h1>
             {{-- RF42, RF43 --}}
             <p>Visão geral da marcenaria.</p>
         </div>
