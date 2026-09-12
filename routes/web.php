@@ -12,6 +12,7 @@ use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\MeusProjetosController;
 use App\Http\Controllers\OrcamentoController;
 use App\Http\Controllers\RelatorioController;
+use App\Http\Controllers\RelatorioProjetoController;
 use App\Http\Controllers\ProjetoController;
 use App\Http\Controllers\ProjetoMaterialController;
 use App\Http\Controllers\MovimentacaoEstoqueController;
@@ -74,6 +75,12 @@ Route::middleware('auth')->group(function () {
     Route::delete('projetos/{projeto}/horas/{hora}', [CustoController::class, 'destroyHora'])->name('projetos.horas.destroy');
     Route::post('projetos/{projeto}/despesas', [CustoController::class, 'storeDespesa'])->name('projetos.despesas.store');
     Route::delete('projetos/{projeto}/despesas/{despesa}', [CustoController::class, 'destroyDespesa'])->name('projetos.despesas.destroy');
+
+    // Relatorio do projeto para impressao. Mostra custo e margem, entao fica
+    // fora do alcance do funcionario. Precisa vir antes do resource.
+    Route::middleware('perfil:administrador,projetista')->group(function () {
+        Route::get('projetos/{projeto}/relatorio', [RelatorioProjetoController::class, 'show'])->name('projetos.relatorio');
+    });
 
     // Projetos vinculados a cliente (RF19, RF21).
     Route::resource('projetos', ProjetoController::class);

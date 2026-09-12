@@ -17,6 +17,14 @@
             <p>{{ $projeto->cliente->nome }} &middot; {{ $projeto->tipo_imovel }}</p>
         </div>
         <div class="d-flex gap-2">
+            {{-- O relatório mostra custo e margem, então o botão só aparece para
+                 quem a rota deixa entrar. --}}
+            @if (auth()->user()->isAdministrador() || auth()->user()->isProjetista())
+                <a href="{{ route('projetos.relatorio', $projeto) }}" target="_blank"
+                   class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                    @include('layouts.partials.icone', ['nome' => 'relatorios']) Imprimir relatório
+                </a>
+            @endif
             <a href="{{ route('projetos.custos.show', $projeto) }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
                 @include('layouts.partials.icone', ['nome' => 'orcamentos']) Custos
             </a>
