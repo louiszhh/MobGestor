@@ -474,4 +474,60 @@ class ProjetoMateriaisTest extends TestCase
         // So a reserva da linha removida foi liberada.
         $this->assertSame(80.0, $material->fresh()->quantidadeDisponivelParaReserva());
     }
+    public function test_listagem_agrupa_os_materiais_por_ambiente(): void
+    {
+        $projeto = Projeto::factory()->comStatus('producao')->create(['nome' => 'Projeto Teste']);
+        $cozinha = Ambiente::factory()->create(['projeto_id' => $projeto->id, 'nome' => 'Cozinha']);
+        $lavanderia = Ambiente::factory()->create(['projeto_id' => $projeto->id, 'nome' => 'Lavanderia']);
+
+        $projeto->materiais()->attach($this->material(['nome' => 'Chapa Branca'])->id, [
+            'ambiente_id' => $cozinha->id,
+            'quantidade_prevista' => 5,
+            'quantidade_reservada' => 5,
+        ]);
+        $projeto->materiais()->attach($this->material(['nome' => 'Fita Bege'])->id, [
+            'ambiente_id' => $lavanderia->id,
+            'quantidade_prevista' => 3,
+            'quantidade_reservada' => 3,
+        ]);
+        // Sem ambiente: cai no bloco "Geral", no fim da lista.
+        $projeto->materiais()->attach($this->material(['nome' => 'Cola Rapida'])->id, [
+            'ambiente_id' => null,
+            'quantidade_prevista' => 2,
+            'quantidade_reservada' => 2,
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('projetos.show', ['projeto' => $projeto, 'aba' => 'materiais']))
+            ->assertOk()
+            ->assertSeeInOrder(['Cozinha', 'Chapa Branca', 'Lavanderia', 'Fita Bege', 'Geral', 'Cola Rapida']);
+    }
+
+    public function test_listagem_mostra_o_mesmo_material_no_bloco_de_cada_ambiente(): void
+    {
+        $projeto = Projeto::factory()->comStatus('producao')->create(['nome' => 'Projeto Teste']);
+        $cozinha = Ambiente::factory()->create(['projeto_id' => $projeto->id, 'nome' => 'Cozinha']);
+        $lavanderia = Ambiente::factory()->create(['projeto_id' => $projeto->id, 'nome' => 'Lavanderia']);
+        $material = $this->material(['nome' => 'Chapa Branca', 'estoque_atual' => 100, 'custo_unitario' => 10]);
+
+        $projeto->materiais()->attach($material->id, [
+            'ambiente_id' => $cozinha->id,
+            'quantidade_prevista' => 5,
+            'quantidade_reservada' => 5,
+        ]);
+        $projeto->materiais()->attach($material->id, [
+            'ambiente_id' => $lavanderia->id,
+            'quantidade_prevista' => 3,
+            'quantidade_reservada' => 3,
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('projetos.show', ['projeto' => $projeto, 'aba' => 'materiais']))
+            ->assertOk()
+            // Mesmo material, uma linha em cada bloco, com a quantidade e o
+            // custo daquele ambiente.
+            ->assertSeeInOrder(['Cozinha', 'Chapa Branca', 'R$ 50,00', 'Lavanderia', 'Chapa Branca', 'R$ 30,00'])
+            // Total do projeto continua somando as duas linhas.
+            ->assertSee('R$ 80,00');
+    }
 }

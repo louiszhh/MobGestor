@@ -379,3 +379,14 @@
 #leitor-codigo-camera {
     width: 100%;
 }
+
+// Cabecalho de agrupamento dentro da tabela (ex.: ambiente do projeto).
+.tabela__grupo td {
+    padding: 10px 16px;
+    background: #f8fafc;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #475569;
+}
