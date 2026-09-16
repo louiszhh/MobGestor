@@ -159,39 +159,45 @@ class Projeto extends Model
     // Todos os totais de custo são calculados ao vivo a partir dos dados
     // relacionados, nunca guardados em coluna (evita número desatualizado).
 
-    // Custo previsto dos materiais vinculados: quantidade prevista x custo unitário (RF40).
+    // Custo previsto dos materiais vinculados (RF40): soma dos subtotais de
+    // cada linha, já arredondados ao centavo, para o total bater exatamente com
+    // a soma do que a tela e o relatório mostram linha a linha.
     public function custoMateriais(): float
     {
-        return (float) $this->materiais->sum(
-            fn (Material $material) => (float) $material->pivot->quantidade_prevista * (float) $material->custo_unitario
-        );
+        return round((float) $this->materiais->sum(
+            fn (Material $material) => $material->subtotalPrevistoNoProjeto()
+        ), 2);
     }
 
     // Custo de mão de obra (RF35): total de horas trabalhadas no projeto x valor
-    // da hora configurado (mesmo valor usado nas horas extras).
+    // da hora configurado (mesmo valor usado nas horas extras). Fechado no
+    // centavo aqui, senão a fração atravessa o custo total e o deixa diferente
+    // da soma dos componentes exibidos.
     public function custoMaoDeObra(): float
     {
-        return (float) $this->horasTrabalhadas->sum('quantidade_horas') * Configuracao::valorHora();
+        return round((float) $this->horasTrabalhadas->sum('quantidade_horas') * Configuracao::valorHora(), 2);
     }
 
-    // Total das despesas adicionais do projeto (RF36).
+    // Total das despesas adicionais do projeto (RF36). O valor da despesa já é
+    // gravado com duas casas, o round aqui só descarta o ruído da soma binária.
     public function custoDespesas(): float
     {
-        return (float) $this->despesas->sum('valor');
+        return round((float) $this->despesas->sum('valor'), 2);
     }
 
     // Custo total de deslocamento (RF37): despesas de tipo 'frete'.
     public function custoDeslocamento(): float
     {
-        return (float) $this->despesas
+        return round((float) $this->despesas
             ->where('tipo', Despesa::TIPO_DESLOCAMENTO)
-            ->sum('valor');
+            ->sum('valor'), 2);
     }
 
-    // Custo total do projeto (RF41): materiais + mão de obra + despesas.
+    // Custo total do projeto (RF41): materiais + mão de obra + despesas, todos
+    // já fechados no centavo.
     public function custoTotal(): float
     {
-        return $this->custoMateriais() + $this->custoMaoDeObra() + $this->custoDespesas();
+        return round($this->custoMateriais() + $this->custoMaoDeObra() + $this->custoDespesas(), 2);
     }
 
     // Saldo do orçamento aprovado (RF40): valor aprovado menos o custo total.

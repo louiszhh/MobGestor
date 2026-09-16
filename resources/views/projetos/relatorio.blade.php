@@ -337,7 +337,7 @@
                         @foreach ($bloco['materiais'] as $material)
                             @php
                                 $prevista = (float) $material->pivot->quantidade_prevista;
-                                $subtotal = $prevista * (float) $material->custo_unitario;
+                                $subtotal = $material->subtotalPrevistoNoProjeto();
                             @endphp
                             <tr>
                                 <td>{{ $material->nome }}</td>

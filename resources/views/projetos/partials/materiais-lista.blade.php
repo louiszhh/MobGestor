@@ -31,7 +31,7 @@
                         @php
                             $prevista = (float) $material->pivot->quantidade_prevista;
                             $reservada = (float) $material->pivot->quantidade_reservada;
-                            $custo = $prevista * (float) $material->custo_unitario;
+                            $custo = $material->subtotalPrevistoNoProjeto();
                         @endphp
                         <tr>
                             <td>

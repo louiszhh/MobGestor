@@ -108,6 +108,16 @@ class Material extends Model
             ->withTimestamps();
     }
 
+    // Subtotal desta linha do projeto: quantidade prevista x custo unitario,
+    // arredondado ao centavo. O arredondamento acontece aqui, e nao so no total,
+    // porque quem confere o documento soma os subtotais impressos e tem que
+    // chegar no mesmo total (RF40). Exige o material carregado pela relacao
+    // com o projeto, que e de onde vem a quantidade prevista.
+    public function subtotalPrevistoNoProjeto(): float
+    {
+        return round((float) $this->pivot->quantidade_prevista * (float) $this->custo_unitario, 2);
+    }
+
     // Soma do que ja esta reservado deste material em projetos que ainda nao
     // foram concluidos nem pausados (RF23). Projetos concluidos ou pausados
     // liberam a reserva. Um mesmo projeto pode ter mais de uma linha do mesmo
