@@ -6,6 +6,7 @@ use App\Models\Material;
 use App\Models\Projeto;
 use App\Support\CalculadoraFitaBorda;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 // Vínculo de materiais a um projeto (RF22), com verificação de disponibilidade
@@ -18,6 +19,8 @@ class ProjetoMaterialController extends Controller
     {
         $dados = $request->validate([
             'material_id' => ['required', 'exists:materiais,id'],
+            // Opcional: material sem ambiente vale para o projeto inteiro.
+            'ambiente_id' => ['nullable', Rule::exists('ambientes', 'id')->where('projeto_id', $projeto->id)],
             'quantidade_prevista' => ['nullable', 'numeric', 'min:0.001'],
             // Campos opcionais da calculadora de fita de borda.
             'fita_comprimento' => ['nullable', 'numeric', 'min:0'],
@@ -27,9 +30,13 @@ class ProjetoMaterialController extends Controller
             'fita_pecas' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        if ($projeto->materiais()->where('material_id', $dados['material_id'])->exists()) {
+        $ambienteId = ($dados['ambiente_id'] ?? null) !== null ? (int) $dados['ambiente_id'] : null;
+
+        if ($this->jaVinculado($projeto, (int) $dados['material_id'], $ambienteId)) {
             throw ValidationException::withMessages([
-                'material_id' => 'Este material já está vinculado ao projeto.',
+                'material_id' => $ambienteId
+                    ? 'Este material já está vinculado a este ambiente do projeto.'
+                    : 'Este material já está vinculado ao projeto sem ambiente específico.',
             ]);
         }
 
@@ -55,11 +62,27 @@ class ProjetoMaterialController extends Controller
 
         // RF24: aprovado, reserva o total previsto. Não altera o estoque físico.
         $projeto->materiais()->attach($material->id, [
+            'ambiente_id' => $ambienteId,
             'quantidade_prevista' => $prevista,
             'quantidade_reservada' => $prevista,
         ]);
 
         return back()->with('status', 'Material vinculado e '.($prevista + 0).' '.$material->unidade.' reservados.');
+    }
+
+    // O mesmo material pode se repetir em ambientes diferentes do projeto, mas
+    // não duas vezes no mesmo ambiente nem duas vezes como material geral.
+    private function jaVinculado(Projeto $projeto, int $materialId, ?int $ambienteId): bool
+    {
+        $vinculos = $projeto->materiais()->wherePivot('material_id', $materialId);
+
+        if ($ambienteId === null) {
+            $vinculos->wherePivotNull('ambiente_id');
+        } else {
+            $vinculos->wherePivot('ambiente_id', $ambienteId);
+        }
+
+        return $vinculos->exists();
     }
 
     // Quantidade prevista informada tem prioridade; se vier vazia, tenta calcular
@@ -85,11 +108,13 @@ class ProjetoMaterialController extends Controller
         return $metragem > 0 ? $metragem : null;
     }
 
-    public function destroy(Projeto $projeto, Material $material)
+    // Remove uma linha do vínculo, não todas as linhas do material: o mesmo
+    // material pode estar em mais de um ambiente do projeto.
+    public function destroy(Projeto $projeto, int $vinculo)
     {
-        abort_unless($projeto->materiais()->where('material_id', $material->id)->exists(), 404);
+        abort_unless($projeto->materiais()->wherePivot('id', $vinculo)->exists(), 404);
 
-        $projeto->materiais()->detach($material->id);
+        $projeto->materiais()->wherePivot('id', $vinculo)->detach();
 
         return back()->with('status', 'Material desvinculado e reserva liberada.');
     }

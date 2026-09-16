@@ -15,7 +15,7 @@ use Tests\TestCase;
 class HorasTrabalhadasTest extends TestCase
 {
     use RefreshDatabase;
-
+    
     public function test_registra_horas_trabalhadas_no_projeto(): void
     {
         $projeto = Projeto::factory()->create();

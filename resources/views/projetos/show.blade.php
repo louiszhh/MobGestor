@@ -76,7 +76,7 @@
             <h2 class="h6 mb-3">Vincular material ao projeto</h2>
             <form method="POST" action="{{ route('projetos.materiais.store', $projeto) }}" class="row g-3" id="formulario-vincular-material">
                 @csrf
-                <div class="col-md-6">
+                <div class="col-md-5">
                     <label class="form-label" for="material_id">Material</label>
                     <select id="material_id" name="material_id"
                             class="form-select @error('material_id') is-invalid @enderror" required>
@@ -92,13 +92,26 @@
                     @error('material_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
                 <div class="col-md-3">
+                    <label class="form-label" for="ambiente_id">Ambiente</label>
+                    <select id="ambiente_id" name="ambiente_id"
+                            class="form-select @error('ambiente_id') is-invalid @enderror">
+                        <option value="">Sem ambiente (geral do projeto)</option>
+                        @foreach ($projeto->ambientes as $ambiente)
+                            <option value="{{ $ambiente->id }}" @selected(old('ambiente_id') == $ambiente->id)>
+                                {{ $ambiente->nome }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('ambiente_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+                <div class="col-md-2">
                     <label class="form-label" for="quantidade_prevista">Quantidade prevista</label>
                     <input type="number" step="0.001" min="0.001" id="quantidade_prevista" name="quantidade_prevista"
                            value="{{ old('quantidade_prevista') }}"
                            class="form-control @error('quantidade_prevista') is-invalid @enderror">
                     @error('quantidade_prevista') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
-                <div class="col-md-3 d-flex align-items-end">
+                <div class="col-md-2 d-flex align-items-end">
                     <button type="submit" class="btn btn-outline-primary w-100">Adicionar e reservar</button>
                 </div>
 

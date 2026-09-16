@@ -105,7 +105,7 @@ class Projeto extends Model
     public function materiais(): BelongsToMany
     {
         return $this->belongsToMany(Material::class, 'projeto_material')
-            ->withPivot(['quantidade_prevista', 'quantidade_reservada'])
+            ->withPivot(['id', 'ambiente_id', 'quantidade_prevista', 'quantidade_reservada'])
             ->withTimestamps();
     }
 

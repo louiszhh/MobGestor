@@ -69,10 +69,9 @@ class ProjetoController extends Controller
         return view('projetos.show', [
             'projeto' => $projeto,
             'aba' => $request->query('aba', 'resumo'),
-            // Materiais ainda não vinculados, para o formulário de vínculo (RF22).
-            'materiaisDisponiveis' => Material::orderBy('nome')
-                ->whereNotIn('id', $projeto->materiais->pluck('id'))
-                ->get(),
+            // Catálogo inteiro: um material já vinculado a um ambiente ainda
+            // pode ser vinculado a outro ambiente do mesmo projeto (RF22).
+            'materiaisDisponiveis' => Material::orderBy('nome')->get(),
         ]);
     }
 

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Ambiente;
 use App\Models\Material;
 use App\Models\Projeto;
 use App\Models\User;
@@ -247,8 +248,10 @@ class ProjetoMateriaisTest extends TestCase
             'quantidade_reservada' => 40,
         ]);
 
+        $vinculo = $projeto->materiais()->first()->pivot->id;
+
         $resposta = $this->actingAs(User::factory()->create())
-            ->delete(route('projetos.materiais.destroy', [$projeto, $material]));
+            ->delete(route('projetos.materiais.destroy', [$projeto, $vinculo]));
 
         $resposta->assertRedirect();
         $this->assertDatabaseMissing('projeto_material', [
@@ -260,13 +263,12 @@ class ProjetoMateriaisTest extends TestCase
         $this->assertSame(100.0, $material->fresh()->quantidadeDisponivelParaReserva());
     }
 
-    public function test_desvincular_material_nao_vinculado_retorna_404(): void
+    public function test_desvincular_vinculo_inexistente_retorna_404(): void
     {
         $projeto = Projeto::factory()->create();
-        $material = $this->material();
 
         $this->actingAs(User::factory()->create())
-            ->delete(route('projetos.materiais.destroy', [$projeto, $material]))
+            ->delete(route('projetos.materiais.destroy', [$projeto, 999]))
             ->assertNotFound();
     }
 
@@ -303,5 +305,173 @@ class ProjetoMateriaisTest extends TestCase
         ]);
 
         $this->assertSame(35.0, $material->fresh()->quantidadeDisponivelParaReserva());
+    }
+    public function test_vincula_o_mesmo_material_a_dois_ambientes_do_projeto(): void
+    {
+        $projeto = Projeto::factory()->comStatus('producao')->create();
+        $cozinha = Ambiente::factory()->create(['projeto_id' => $projeto->id, 'nome' => 'Cozinha']);
+        $lavanderia = Ambiente::factory()->create(['projeto_id' => $projeto->id, 'nome' => 'Lavanderia']);
+        $material = $this->material(['estoque_atual' => 100]);
+        $usuario = User::factory()->create();
+
+        $this->actingAs($usuario)
+            ->post(route('projetos.materiais.store', $projeto), [
+                'material_id' => $material->id,
+                'ambiente_id' => $cozinha->id,
+                'quantidade_prevista' => 12,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($usuario)
+            ->post(route('projetos.materiais.store', $projeto), [
+                'material_id' => $material->id,
+                'ambiente_id' => $lavanderia->id,
+                'quantidade_prevista' => 7,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('projeto_material', [
+            'projeto_id' => $projeto->id,
+            'material_id' => $material->id,
+            'ambiente_id' => $cozinha->id,
+            'quantidade_prevista' => 12,
+        ]);
+        $this->assertDatabaseHas('projeto_material', [
+            'projeto_id' => $projeto->id,
+            'material_id' => $material->id,
+            'ambiente_id' => $lavanderia->id,
+            'quantidade_prevista' => 7,
+        ]);
+    }
+
+    public function test_vinculo_sem_ambiente_fica_como_material_geral(): void
+    {
+        $projeto = Projeto::factory()->create();
+        $material = $this->material(['estoque_atual' => 100]);
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('projetos.materiais.store', $projeto), [
+                'material_id' => $material->id,
+                'ambiente_id' => '',
+                'quantidade_prevista' => 4,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('projeto_material', [
+            'projeto_id' => $projeto->id,
+            'material_id' => $material->id,
+            'ambiente_id' => null,
+        ]);
+    }
+
+    public function test_rejeita_o_mesmo_material_duas_vezes_no_mesmo_ambiente(): void
+    {
+        $projeto = Projeto::factory()->comStatus('producao')->create();
+        $cozinha = Ambiente::factory()->create(['projeto_id' => $projeto->id]);
+        $material = $this->material(['estoque_atual' => 100]);
+        $projeto->materiais()->attach($material->id, [
+            'ambiente_id' => $cozinha->id,
+            'quantidade_prevista' => 10,
+            'quantidade_reservada' => 10,
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('projetos.materiais.store', $projeto), [
+                'material_id' => $material->id,
+                'ambiente_id' => $cozinha->id,
+                'quantidade_prevista' => 5,
+            ])
+            ->assertSessionHasErrors('material_id');
+
+        $this->assertDatabaseCount('projeto_material', 1);
+    }
+
+    public function test_rejeita_ambiente_de_outro_projeto(): void
+    {
+        $projeto = Projeto::factory()->create();
+        $ambienteDeOutro = Ambiente::factory()->create();
+        $material = $this->material(['estoque_atual' => 100]);
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('projetos.materiais.store', $projeto), [
+                'material_id' => $material->id,
+                'ambiente_id' => $ambienteDeOutro->id,
+                'quantidade_prevista' => 5,
+            ])
+            ->assertSessionHasErrors('ambiente_id');
+
+        $this->assertDatabaseCount('projeto_material', 0);
+    }
+
+    // RF23 continua valendo por material, nao por ambiente: o que ja foi
+    // reservado num ambiente reduz o disponivel para os outros.
+    public function test_vinculo_em_outro_ambiente_desconta_a_reserva_do_primeiro(): void
+    {
+        $projeto = Projeto::factory()->comStatus('producao')->create();
+        $cozinha = Ambiente::factory()->create(['projeto_id' => $projeto->id]);
+        $lavanderia = Ambiente::factory()->create(['projeto_id' => $projeto->id]);
+        $material = $this->material(['estoque_atual' => 100]);
+        $usuario = User::factory()->create();
+
+        $this->actingAs($usuario)
+            ->post(route('projetos.materiais.store', $projeto), [
+                'material_id' => $material->id,
+                'ambiente_id' => $cozinha->id,
+                'quantidade_prevista' => 60,
+            ])
+            ->assertSessionHasNoErrors();
+
+        // Sobram 40: pedir 41 no outro ambiente tem que falhar.
+        $this->actingAs($usuario)
+            ->post(route('projetos.materiais.store', $projeto), [
+                'material_id' => $material->id,
+                'ambiente_id' => $lavanderia->id,
+                'quantidade_prevista' => 41,
+            ])
+            ->assertSessionHasErrors('quantidade_prevista');
+
+        $this->actingAs($usuario)
+            ->post(route('projetos.materiais.store', $projeto), [
+                'material_id' => $material->id,
+                'ambiente_id' => $lavanderia->id,
+                'quantidade_prevista' => 40,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('projeto_material', 2);
+        $this->assertSame(0.0, $material->fresh()->quantidadeDisponivelParaReserva());
+    }
+
+    public function test_desvincular_uma_linha_mantem_o_mesmo_material_no_outro_ambiente(): void
+    {
+        $projeto = Projeto::factory()->comStatus('producao')->create();
+        $cozinha = Ambiente::factory()->create(['projeto_id' => $projeto->id]);
+        $lavanderia = Ambiente::factory()->create(['projeto_id' => $projeto->id]);
+        $material = $this->material(['estoque_atual' => 100]);
+        $projeto->materiais()->attach($material->id, [
+            'ambiente_id' => $cozinha->id,
+            'quantidade_prevista' => 30,
+            'quantidade_reservada' => 30,
+        ]);
+        $projeto->materiais()->attach($material->id, [
+            'ambiente_id' => $lavanderia->id,
+            'quantidade_prevista' => 20,
+            'quantidade_reservada' => 20,
+        ]);
+
+        $vinculoDaCozinha = $projeto->materiais()->wherePivot('ambiente_id', $cozinha->id)->first()->pivot->id;
+
+        $this->actingAs(User::factory()->create())
+            ->delete(route('projetos.materiais.destroy', [$projeto, $vinculoDaCozinha]))
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('projeto_material', ['id' => $vinculoDaCozinha]);
+        $this->assertDatabaseHas('projeto_material', [
+            'material_id' => $material->id,
+            'ambiente_id' => $lavanderia->id,
+            'quantidade_reservada' => 20,
+        ]);
+        // So a reserva da linha removida foi liberada.
+        $this->assertSame(80.0, $material->fresh()->quantidadeDisponivelParaReserva());
     }
 }

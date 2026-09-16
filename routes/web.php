@@ -61,7 +61,9 @@ Route::middleware('auth')->group(function () {
 
     // Vinculo de materiais ao projeto (RF22-RF24), com verificacao de estoque.
     Route::post('projetos/{projeto}/materiais', [ProjetoMaterialController::class, 'store'])->name('projetos.materiais.store');
-    Route::delete('projetos/{projeto}/materiais/{material}', [ProjetoMaterialController::class, 'destroy'])->name('projetos.materiais.destroy');
+    Route::delete('projetos/{projeto}/materiais/{vinculo}', [ProjetoMaterialController::class, 'destroy'])
+        ->whereNumber('vinculo')
+        ->name('projetos.materiais.destroy');
 
     // Visao geral dos orcamentos: valor aprovado x custo total por projeto (RF40).
     Route::get('orcamentos', [OrcamentoController::class, 'index'])->name('orcamentos.index');

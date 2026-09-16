@@ -43,7 +43,7 @@ class ChecklistController extends Controller
         return view('producao.show', [
             'projeto' => $projeto,
             // Só materiais de fato vinculados ao projeto (RF22), não o catálogo inteiro.
-            'materiaisDisponiveis' => $projeto->materiais->sortBy('nome')->values(),
+            'materiaisDisponiveis' => $projeto->materiais->unique('id')->sortBy('nome')->values(),
             'resumo' => [
                 'total' => $itens->count(),
                 'concluidos' => $itens->where('status', 'concluido')->count(),

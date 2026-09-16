@@ -36,7 +36,7 @@
                         @if ($editavel)
                             <td>
                                 <span class="tabela-acoes">
-                                    <form method="POST" action="{{ route('projetos.materiais.destroy', [$projeto, $material]) }}"
+                                    <form method="POST" action="{{ route('projetos.materiais.destroy', [$projeto, $material->pivot->id]) }}"
                                           onsubmit="return confirm('Desvincular {{ $material->nome }} do projeto?');">
                                         @csrf
                                         @method('DELETE')
