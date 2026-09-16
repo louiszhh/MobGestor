@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 class Projeto extends Model
 {
@@ -107,6 +108,25 @@ class Projeto extends Model
         return $this->belongsToMany(Material::class, 'projeto_material')
             ->withPivot(['id', 'ambiente_id', 'quantidade_prevista', 'quantidade_reservada'])
             ->withTimestamps();
+    }
+
+    // Materiais vinculados agrupados para exibição: um bloco por ambiente, na
+    // ordem em que os ambientes foram cadastrados, e os materiais sem ambiente
+    // num bloco "Geral" no fim. Cada bloco é ['nome' => ..., 'materiais' => ...].
+    public function materiaisPorAmbiente(): Collection
+    {
+        $porAmbiente = $this->materiais->groupBy(fn (Material $material) => $material->pivot->ambiente_id ?? 0);
+
+        $blocos = $this->ambientes
+            ->filter(fn (Ambiente $ambiente) => $porAmbiente->has($ambiente->id))
+            ->map(fn (Ambiente $ambiente) => ['nome' => $ambiente->nome, 'materiais' => $porAmbiente[$ambiente->id]])
+            ->values();
+
+        if ($porAmbiente->has(0)) {
+            $blocos->push(['nome' => 'Geral', 'materiais' => $porAmbiente[0]]);
+        }
+
+        return $blocos;
     }
 
     public function itensChecklist(): HasMany

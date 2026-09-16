@@ -151,6 +151,15 @@
 
         tbody tr:nth-child(even) { background: #f8fafc; }
 
+        /* Cabecalho do bloco de ambiente dentro da tabela de materiais. */
+        .grupo td {
+            background: var(--fundo-suave);
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
         .numerico { text-align: right; }
 
         tfoot td {
@@ -239,9 +248,10 @@
                total aparece de novo no meio do relatorio. */
             tfoot { display: table-row-group; }
             tr, .resumo, .aviso-prejuizo { page-break-inside: avoid; }
-            h2 { page-break-after: avoid; }
+            /* Nome do ambiente nunca fica sozinho no pé da folha. */
+            h2, .grupo { page-break-after: avoid; }
             tbody tr:nth-child(even) { background: transparent; }
-            th, .resumo { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            th, .grupo td, .resumo { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
     </style>
 </head>
@@ -320,19 +330,24 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($projeto->materiais as $material)
-                        @php
-                            $prevista = (float) $material->pivot->quantidade_prevista;
-                            $subtotal = $prevista * (float) $material->custo_unitario;
-                        @endphp
-                        <tr>
-                            <td>{{ $material->nome }}</td>
-                            <td>{{ $material->categoria }}</td>
-                            <td class="numerico">{{ $numero($prevista) }}</td>
-                            <td>{{ $material->unidade }}</td>
-                            <td class="numerico">{{ $moeda((float) $material->custo_unitario) }}</td>
-                            <td class="numerico">{{ $moeda($subtotal) }}</td>
+                    @foreach ($projeto->materiaisPorAmbiente() as $bloco)
+                        <tr class="grupo">
+                            <td colspan="6">{{ $bloco['nome'] }}</td>
                         </tr>
+                        @foreach ($bloco['materiais'] as $material)
+                            @php
+                                $prevista = (float) $material->pivot->quantidade_prevista;
+                                $subtotal = $prevista * (float) $material->custo_unitario;
+                            @endphp
+                            <tr>
+                                <td>{{ $material->nome }}</td>
+                                <td>{{ $material->categoria }}</td>
+                                <td class="numerico">{{ $numero($prevista) }}</td>
+                                <td>{{ $material->unidade }}</td>
+                                <td class="numerico">{{ $moeda((float) $material->custo_unitario) }}</td>
+                                <td class="numerico">{{ $moeda($subtotal) }}</td>
+                            </tr>
+                        @endforeach
                     @endforeach
                 </tbody>
                 <tfoot>

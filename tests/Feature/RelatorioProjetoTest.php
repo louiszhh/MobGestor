@@ -166,4 +166,61 @@ class RelatorioProjetoTest extends TestCase
             ->get(route('projetos.show', $projeto))
             ->assertDontSee($url);
     }
+    public function test_relatorio_agrupa_os_materiais_por_ambiente(): void
+    {
+        $projeto = Projeto::factory()->comStatus('producao')->create(['nome' => 'Projeto Teste']);
+        $cozinha = Ambiente::factory()->create(['projeto_id' => $projeto->id, 'nome' => 'Cozinha']);
+        $lavanderia = Ambiente::factory()->create(['projeto_id' => $projeto->id, 'nome' => 'Lavanderia']);
+        $material = Material::factory()->create([
+            'nome' => 'Chapa Branca',
+            'unidade' => 'un',
+            'estoque_atual' => 100,
+            'custo_unitario' => 10,
+        ]);
+
+        $projeto->materiais()->attach($material->id, [
+            'ambiente_id' => $cozinha->id,
+            'quantidade_prevista' => 5,
+            'quantidade_reservada' => 5,
+        ]);
+        $projeto->materiais()->attach($material->id, [
+            'ambiente_id' => $lavanderia->id,
+            'quantidade_prevista' => 3,
+            'quantidade_reservada' => 3,
+        ]);
+        // Sem ambiente: sai no bloco "Geral", depois dos ambientes.
+        $cola = Material::factory()->create([
+            'nome' => 'Cola Rapida',
+            'unidade' => 'un',
+            'estoque_atual' => 100,
+            'custo_unitario' => 4,
+        ]);
+        $projeto->materiais()->attach($cola->id, [
+            'ambiente_id' => null,
+            'quantidade_prevista' => 2,
+            'quantidade_reservada' => 2,
+        ]);
+
+        $resposta = $this->actingAs(User::factory()->administrador()->create())
+            ->get(route('projetos.relatorio', $projeto));
+
+        $resposta->assertOk()
+            // Mesmo material em dois blocos, com a quantidade e o subtotal de
+            // cada ambiente, e o bloco geral no fim.
+            ->assertSeeInOrder([
+                'Cozinha',
+                'Chapa Branca',
+                'R$ 50,00',
+                'Lavanderia',
+                'Chapa Branca',
+                'R$ 30,00',
+                'Geral',
+                'Cola Rapida',
+                'R$ 8,00',
+            ]);
+
+        // Total de materiais soma as três linhas: 50 + 30 + 8.
+        $this->assertSame(88.0, $projeto->fresh()->custoMateriais());
+        $resposta->assertSee('R$ 88,00');
+    }
 }

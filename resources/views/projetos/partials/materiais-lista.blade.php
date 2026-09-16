@@ -1,19 +1,7 @@
 @php
     $editavel = $editavel ?? false;
     $colunas = $editavel ? 6 : 5;
-
-    // Um bloco por ambiente, na ordem em que os ambientes foram cadastrados, e
-    // os materiais sem ambiente num bloco "Geral" no fim.
-    $porAmbiente = $projeto->materiais->groupBy(fn ($material) => $material->pivot->ambiente_id ?? 0);
-
-    $blocos = $projeto->ambientes
-        ->filter(fn ($ambiente) => $porAmbiente->has($ambiente->id))
-        ->map(fn ($ambiente) => ['nome' => $ambiente->nome, 'materiais' => $porAmbiente[$ambiente->id]])
-        ->values();
-
-    if ($porAmbiente->has(0)) {
-        $blocos->push(['nome' => 'Geral', 'materiais' => $porAmbiente[0]]);
-    }
+    $blocos = $projeto->materiaisPorAmbiente();
 @endphp
 
 {{-- Listagem de materiais vinculados ao projeto (RF22), agrupada pelo ambiente
