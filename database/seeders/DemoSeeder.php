@@ -108,7 +108,7 @@ class DemoSeeder extends Seeder
 
             foreach ($materiais->random(rand(3, 5)) as $material) {
                 $prevista = rand(4, 30);
-                $disponivel = max(0, $material->quantidadeDisponivelParaReserva($projeto->id));
+                $disponivel = max(0, $material->quantidadeDisponivelParaReserva());
                 $projeto->materiais()->attach($material->id, [
                     'quantidade_prevista' => $prevista,
                     'quantidade_reservada' => min($prevista, $disponivel),

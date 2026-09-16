@@ -110,21 +110,22 @@ class Material extends Model
 
     // Soma do que ja esta reservado deste material em projetos que ainda nao
     // foram concluidos nem pausados (RF23). Projetos concluidos ou pausados
-    // liberam a reserva.
-    public function quantidadeReservadaEmProjetosAtivos(?int $ignorarProjetoId = null): float
+    // liberam a reserva. Um mesmo projeto pode ter mais de uma linha do mesmo
+    // material (uma por ambiente), e todas elas contam.
+    public function quantidadeReservadaEmProjetosAtivos(): float
     {
         return (float) DB::table('projeto_material')
             ->join('projetos', 'projetos.id', '=', 'projeto_material.projeto_id')
             ->where('projeto_material.material_id', $this->id)
             ->whereNotIn('projetos.status', ['concluido', 'pausado'])
-            ->when($ignorarProjetoId, fn ($q) => $q->where('projeto_material.projeto_id', '!=', $ignorarProjetoId))
             ->sum('projeto_material.quantidade_reservada');
     }
 
     // Disponibilidade real para reservar em um novo vinculo (RF23): estoque
-    // atual menos o que ja esta reservado em outros projetos ativos.
-    public function quantidadeDisponivelParaReserva(?int $ignorarProjetoId = null): float
+    // atual menos tudo que ja esta reservado em projetos ativos, inclusive no
+    // proprio projeto que esta recebendo o vinculo.
+    public function quantidadeDisponivelParaReserva(): float
     {
-        return (float) $this->estoque_atual - $this->quantidadeReservadaEmProjetosAtivos($ignorarProjetoId);
+        return (float) $this->estoque_atual - $this->quantidadeReservadaEmProjetosAtivos();
     }
 }

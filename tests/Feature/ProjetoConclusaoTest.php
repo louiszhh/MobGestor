@@ -125,4 +125,41 @@ class ProjetoConclusaoTest extends TestCase
             'quantidade' => 18,
         ]);
     }
+    // Material vinculado em dois ambientes do mesmo projeto: a conclusão
+    // compara o total previsto das duas linhas com o que o checklist já baixou,
+    // e não cada linha separadamente.
+    public function test_concluir_projeto_soma_as_linhas_do_mesmo_material_antes_da_baixa(): void
+    {
+        $material = Material::factory()->create(['estoque_atual' => 100]);
+        $projeto = Projeto::factory()->comStatus('producao')->create();
+        $projeto->materiais()->attach($material->id, [
+            'quantidade_prevista' => 20,
+            'quantidade_reservada' => 20,
+        ]);
+        $projeto->materiais()->attach($material->id, [
+            'quantidade_prevista' => 15,
+            'quantidade_reservada' => 15,
+        ]);
+        // 12 dos 35 previstos já saíram pelo checklist antes da conclusão.
+        ItemChecklist::factory()->create([
+            'projeto_id' => $projeto->id,
+            'material_id' => $material->id,
+            'quantidade_total' => 12,
+            'quantidade_concluida' => 12,
+            'status' => 'concluido',
+        ]);
+        $material->decrement('estoque_atual', 12);
+
+        $this->actingAs(User::factory()->create());
+        $projeto->update(['status' => 'concluido']);
+
+        // 20 + 15 - 12 = 23 descontados agora, numa única saída.
+        $this->assertDatabaseHas('materiais', ['id' => $material->id, 'estoque_atual' => 65]);
+        $this->assertDatabaseHas('movimentacoes_estoque', [
+            'material_id' => $material->id,
+            'tipo' => 'saida',
+            'quantidade' => 23,
+        ]);
+        $this->assertSame(0.0, (float) $material->fresh()->quantidadeReservadaEmProjetosAtivos());
+    }
 }

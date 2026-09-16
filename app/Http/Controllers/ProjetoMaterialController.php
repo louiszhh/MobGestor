@@ -43,7 +43,7 @@ class ProjetoMaterialController extends Controller
             ]);
         }
 
-        $disponivel = $material->quantidadeDisponivelParaReserva($projeto->id);
+        $disponivel = $material->quantidadeDisponivelParaReserva();
 
         // RF23: bloqueia o vínculo se a quantidade prevista não cabe no disponível.
         if ($prevista > $disponivel) {

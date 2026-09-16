@@ -19,9 +19,16 @@ class ReconciliadorDeEstoqueProjeto
 {
     public static function reconciliar(Projeto $projeto): void
     {
-        foreach ($projeto->materiais as $material) {
+        // O mesmo material pode estar vinculado a mais de um ambiente do
+        // projeto, em linhas separadas. A baixa e a reserva sao por material,
+        // entao soma o previsto das linhas antes de reconciliar, senao o total
+        // ja baixado no checklist seria descontado uma vez por linha.
+        foreach ($projeto->materiais->groupBy('id') as $linhas) {
+            $material = $linhas->first();
+            $previsto = (float) $linhas->sum(fn (Material $linha) => (float) $linha->pivot->quantidade_prevista);
+
             try {
-                self::reconciliarMaterial($projeto, $material);
+                self::reconciliarMaterial($projeto, $material, $previsto);
             } catch (Throwable $erro) {
                 Log::warning('Falha ao reconciliar estoque na conclusão do projeto.', [
                     'projeto_id' => $projeto->id,
@@ -32,15 +39,15 @@ class ReconciliadorDeEstoqueProjeto
         }
     }
 
-    private static function reconciliarMaterial(Projeto $projeto, Material $material): void
+    private static function reconciliarMaterial(Projeto $projeto, Material $material, float $previsto): void
     {
-        DB::transaction(function () use ($projeto, $material) {
+        DB::transaction(function () use ($projeto, $material, $previsto) {
             $jaBaixadoViaChecklist = (float) ItemChecklist::query()
                 ->where('projeto_id', $projeto->id)
                 ->where('material_id', $material->id)
                 ->sum('quantidade_concluida');
 
-            $faltante = (float) $material->pivot->quantidade_prevista - $jaBaixadoViaChecklist;
+            $faltante = $previsto - $jaBaixadoViaChecklist;
 
             if ($faltante > 0) {
                 $materialAtual = Material::whereKey($material->id)->lockForUpdate()->first();

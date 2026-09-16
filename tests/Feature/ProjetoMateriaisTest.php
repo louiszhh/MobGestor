@@ -285,4 +285,23 @@ class ProjetoMateriaisTest extends TestCase
             ->assertSee('Chapa Visível')
             ->assertSee('R$ 500,00');
     }
+
+    // O mesmo material pode ocupar mais de uma linha do projeto (uma por
+    // ambiente). A disponibilidade tem que somar todas elas.
+    public function test_disponivel_soma_todas_as_linhas_do_mesmo_material_no_projeto(): void
+    {
+        $material = $this->material(['estoque_atual' => 100]);
+        $projeto = Projeto::factory()->comStatus('producao')->create();
+
+        $projeto->materiais()->attach($material->id, [
+            'quantidade_prevista' => 40,
+            'quantidade_reservada' => 40,
+        ]);
+        $projeto->materiais()->attach($material->id, [
+            'quantidade_prevista' => 25,
+            'quantidade_reservada' => 25,
+        ]);
+
+        $this->assertSame(35.0, $material->fresh()->quantidadeDisponivelParaReserva());
+    }
 }
