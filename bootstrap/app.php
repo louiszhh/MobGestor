@@ -12,6 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Confia no proxy do Render para gerar URLs/assets com https corretamente em producao
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'perfil' => \App\Http\Middleware\VerificaPerfil::class,
         ]);
