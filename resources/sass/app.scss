@@ -1,9 +1,9 @@
 // Fontes (Inter e JetBrains Mono) carregadas por <link> nos layouts.
 
-// Variables
+// Ordem obrigatoria: funcoes do Bootstrap -> nossas variaveis -> Bootstrap.
+// As variaveis do Bootstrap sao !default, entao as nossas, definidas antes, prevalecem.
+@import 'bootstrap/scss/functions';
 @import 'variables';
-
-// Bootstrap
 @import 'bootstrap/scss/bootstrap';
 
 // Paleta do refresh visual (claro/escuro)
