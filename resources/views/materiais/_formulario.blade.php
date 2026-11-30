@@ -1,3 +1,4 @@
+@use('App\Support\LimitesValidacao')
 @php($material = $material ?? null)
 @php($codigoInicial = $codigoInicial ?? null)
 
@@ -10,7 +11,7 @@
 <div class="row g-3">
     <div class="col-md-8">
         <label class="form-label" for="nome">Nome</label>
-        <input type="text" id="nome" name="nome" value="{{ old('nome', $material?->nome) }}"
+        <input maxlength="{{ LimitesValidacao::TEXTO }}" type="text" id="nome" name="nome" value="{{ old('nome', $material?->nome) }}"
                class="form-control @error('nome') is-invalid @enderror" required>
         @error('nome') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
@@ -30,7 +31,7 @@
 
     <div class="col-md-6">
         <label class="form-label" for="especificacao">Especificação</label>
-        <input type="text" id="especificacao" name="especificacao"
+        <input maxlength="{{ LimitesValidacao::TEXTO }}" type="text" id="especificacao" name="especificacao"
                value="{{ old('especificacao', $material?->especificacao) }}"
                class="form-control @error('especificacao') is-invalid @enderror"
                placeholder="ex. 2750x1850, 22mm, 3,5x16mm">
@@ -40,7 +41,7 @@
     <div class="col-md-6">
         <label class="form-label" for="codigo">Código de barras/QR</label>
         <div class="input-group">
-            <input type="text" id="codigo" name="codigo"
+            <input maxlength="{{ LimitesValidacao::TEXTO }}" type="text" id="codigo" name="codigo"
                    value="{{ old('codigo', $material?->codigo ?? $codigoInicial) }}"
                    class="form-control @error('codigo') is-invalid @enderror" placeholder="Opcional">
             <button type="button" class="btn btn-outline-secondary" data-leitor-codigo data-leitor-alvo="#codigo">
@@ -81,7 +82,7 @@
 
     <div class="col-md-4">
         <label class="form-label" for="custo_unitario">Custo unitário (R$)</label>
-        <input type="number" step="0.01" min="0" id="custo_unitario" name="custo_unitario"
+        <input max="{{ LimitesValidacao::VALOR }}" inputmode="decimal" type="number" step="0.01" min="0" id="custo_unitario" name="custo_unitario"
                value="{{ old('custo_unitario', $material?->custo_unitario ?? 0) }}"
                class="form-control @error('custo_unitario') is-invalid @enderror" required>
         @error('custo_unitario') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -89,7 +90,7 @@
 
     <div class="col-md-6">
         <label class="form-label" for="localizacao">Localização</label>
-        <input type="text" id="localizacao" name="localizacao"
+        <input maxlength="{{ LimitesValidacao::TEXTO }}" type="text" id="localizacao" name="localizacao"
                value="{{ old('localizacao', $material?->localizacao) }}"
                class="form-control @error('localizacao') is-invalid @enderror" placeholder="ex. Depósito A">
         @error('localizacao') <div class="invalid-feedback">{{ $message }}</div> @enderror

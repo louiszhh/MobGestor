@@ -1,3 +1,4 @@
+@use('App\Support\LimitesValidacao')
 @extends('layouts.painel')
 
 @section('titulo', $projeto->nome)
@@ -106,7 +107,7 @@
                 </div>
                 <div class="col-md-2">
                     <label class="form-label" for="quantidade_prevista">Quantidade prevista</label>
-                    <input type="number" step="0.001" min="0.001" id="quantidade_prevista" name="quantidade_prevista"
+                    <input max="{{ LimitesValidacao::QUANTIDADE }}" inputmode="decimal" type="number" step="0.001" min="0.001" id="quantidade_prevista" name="quantidade_prevista"
                            value="{{ old('quantidade_prevista') }}"
                            class="form-control @error('quantidade_prevista') is-invalid @enderror">
                     @error('quantidade_prevista') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -122,12 +123,12 @@
                     <div class="row g-3">
                         <div class="col-md-2">
                             <label class="form-label" for="fita_comprimento">Comprimento da peça (m)</label>
-                            <input type="number" step="0.001" min="0" id="fita_comprimento" name="fita_comprimento"
+                            <input max="{{ LimitesValidacao::DIMENSAO_PECA }}" inputmode="decimal" type="number" step="0.001" min="0" id="fita_comprimento" name="fita_comprimento"
                                    value="{{ old('fita_comprimento') }}" class="form-control">
                         </div>
                         <div class="col-md-2">
                             <label class="form-label" for="fita_largura">Largura da peça (m)</label>
-                            <input type="number" step="0.001" min="0" id="fita_largura" name="fita_largura"
+                            <input max="{{ LimitesValidacao::DIMENSAO_PECA }}" inputmode="decimal" type="number" step="0.001" min="0" id="fita_largura" name="fita_largura"
                                    value="{{ old('fita_largura') }}" class="form-control">
                         </div>
                         <div class="col-md-2">
@@ -148,7 +149,7 @@
                         </div>
                         <div class="col-md-2">
                             <label class="form-label" for="fita_pecas">Peças iguais</label>
-                            <input type="number" step="1" min="1" id="fita_pecas" name="fita_pecas"
+                            <input max="{{ LimitesValidacao::PECAS_IGUAIS }}" inputmode="numeric" type="number" step="1" min="1" id="fita_pecas" name="fita_pecas"
                                    value="{{ old('fita_pecas', 1) }}" class="form-control">
                         </div>
                         <div class="col-md-2 d-flex align-items-end">

@@ -1,3 +1,4 @@
+@use('App\Support\LimitesValidacao')
 @extends('layouts.painel')
 
 @section('titulo', 'Horas extras')
@@ -55,13 +56,13 @@
             </div>
             <div class="col-md-3">
                 <label class="form-label" for="data">Data / competência</label>
-                <input type="date" id="data" name="data" value="{{ old('data', now()->format('Y-m-d')) }}"
+                <input min="{{ LimitesValidacao::DATA_MINIMA }}" max="{{ LimitesValidacao::DATA_MAXIMA }}" type="date" id="data" name="data" value="{{ old('data', now()->format('Y-m-d')) }}"
                        class="form-control @error('data') is-invalid @enderror" required>
                 @error('data') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             <div class="col-md-2">
                 <label class="form-label" for="quantidade_horas">Horas</label>
-                <input type="number" step="0.25" min="0.25" id="quantidade_horas" name="quantidade_horas"
+                <input max="744" inputmode="decimal" type="number" step="0.25" min="0.25" id="quantidade_horas" name="quantidade_horas"
                        value="{{ old('quantidade_horas') }}"
                        class="form-control @error('quantidade_horas') is-invalid @enderror" required>
                 @error('quantidade_horas') <div class="invalid-feedback">{{ $message }}</div> @enderror

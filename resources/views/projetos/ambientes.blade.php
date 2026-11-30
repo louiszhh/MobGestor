@@ -1,3 +1,4 @@
+@use('App\Support\LimitesValidacao')
 @extends('layouts.painel')
 
 @section('titulo', 'Ambientes do projeto')
@@ -23,13 +24,13 @@
             @csrf
             <div class="col-md-4">
                 <label class="form-label" for="nome">Ambiente</label>
-                <input type="text" id="nome" name="nome" value="{{ old('nome') }}"
+                <input maxlength="{{ LimitesValidacao::TEXTO }}" type="text" id="nome" name="nome" value="{{ old('nome') }}"
                        class="form-control @error('nome') is-invalid @enderror" placeholder="Ex.: Cozinha" required>
                 @error('nome') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             <div class="col-md-6">
                 <label class="form-label" for="descricao">Descrição (opcional)</label>
-                <input type="text" id="descricao" name="descricao" value="{{ old('descricao') }}"
+                <input maxlength="{{ LimitesValidacao::TEXTO }}" type="text" id="descricao" name="descricao" value="{{ old('descricao') }}"
                        class="form-control @error('descricao') is-invalid @enderror">
                 @error('descricao') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
@@ -81,10 +82,10 @@
                                     @csrf
                                     @method('PUT')
                                     <div class="col-md-4">
-                                        <input type="text" name="nome" value="{{ $ambiente->nome }}" class="form-control" required>
+                                        <input maxlength="{{ LimitesValidacao::TEXTO }}" type="text" name="nome" value="{{ $ambiente->nome }}" class="form-control" required>
                                     </div>
                                     <div class="col-md-6">
-                                        <input type="text" name="descricao" value="{{ $ambiente->descricao }}" class="form-control" placeholder="Descrição">
+                                        <input maxlength="{{ LimitesValidacao::TEXTO }}" type="text" name="descricao" value="{{ $ambiente->descricao }}" class="form-control" placeholder="Descrição">
                                     </div>
                                     <div class="col-md-2">
                                         <button type="submit" class="btn btn-primary w-100">Salvar</button>

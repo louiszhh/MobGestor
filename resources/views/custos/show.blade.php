@@ -1,3 +1,4 @@
+@use('App\Support\LimitesValidacao')
 @extends('layouts.painel')
 
 @section('titulo', 'Custos - '.$projeto->nome)
@@ -112,13 +113,13 @@
             </div>
             <div class="col-md-3">
                 <label class="form-label" for="data_hora">Data</label>
-                <input type="date" id="data_hora" name="data" value="{{ old('data', now()->format('Y-m-d')) }}"
+                <input min="{{ LimitesValidacao::DATA_MINIMA }}" max="{{ LimitesValidacao::DATA_MAXIMA }}" type="date" id="data_hora" name="data" value="{{ old('data', now()->format('Y-m-d')) }}"
                        class="form-control @error('data') is-invalid @enderror" required>
                 @error('data') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             <div class="col-md-2">
                 <label class="form-label" for="quantidade_horas">Horas</label>
-                <input type="number" step="0.25" min="0.25" max="24" id="quantidade_horas" name="quantidade_horas"
+                <input inputmode="decimal" type="number" step="0.25" min="0.25" max="24" id="quantidade_horas" name="quantidade_horas"
                        value="{{ old('quantidade_horas') }}" class="form-control @error('quantidade_horas') is-invalid @enderror" required>
                 @error('quantidade_horas') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
@@ -182,13 +183,13 @@
             </div>
             <div class="col-md-7">
                 <label class="form-label" for="descricao">Descrição (opcional)</label>
-                <input type="text" id="descricao" name="descricao" value="{{ old('descricao') }}"
+                <input maxlength="{{ LimitesValidacao::TEXTO }}" type="text" id="descricao" name="descricao" value="{{ old('descricao') }}"
                        class="form-control @error('descricao') is-invalid @enderror" placeholder="Ex.: Transporte de materiais">
                 @error('descricao') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             <div class="col-md-2">
                 <label class="form-label" for="valor">Valor (R$)</label>
-                <input type="number" step="0.01" min="0" id="valor" name="valor" value="{{ old('valor') }}"
+                <input max="{{ LimitesValidacao::VALOR }}" inputmode="decimal" type="number" step="0.01" min="0" id="valor" name="valor" value="{{ old('valor') }}"
                        class="form-control @error('valor') is-invalid @enderror" required>
                 @error('valor') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>

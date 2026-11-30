@@ -1,3 +1,4 @@
+@use('App\Support\LimitesValidacao')
 @extends('layouts.painel')
 
 @section('titulo', 'Checklist - '.$projeto->nome)
@@ -65,7 +66,7 @@
             @csrf
             <div class="col-md-4">
                 <label class="form-label" for="descricao">Descrição</label>
-                <input type="text" id="descricao" name="descricao" value="{{ old('descricao') }}"
+                <input maxlength="{{ LimitesValidacao::TEXTO }}" type="text" id="descricao" name="descricao" value="{{ old('descricao') }}"
                        class="form-control @error('descricao') is-invalid @enderror" placeholder="Ex.: Corte das chapas" required>
                 @error('descricao') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
@@ -93,7 +94,7 @@
             </div>
             <div class="col-md-2">
                 <label class="form-label" for="quantidade_total">Quantidade</label>
-                <input type="number" step="0.001" min="0.001" id="quantidade_total" name="quantidade_total"
+                <input max="{{ LimitesValidacao::QUANTIDADE }}" inputmode="decimal" type="number" step="0.001" min="0.001" id="quantidade_total" name="quantidade_total"
                        value="{{ old('quantidade_total') }}" class="form-control @error('quantidade_total') is-invalid @enderror"
                        placeholder="opcional">
                 @error('quantidade_total') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -154,7 +155,7 @@
                                             @csrf
                                             @method('PATCH')
                                             @if ($item->temQuantidade())
-                                                <input type="number" name="quantidade_concluida" step="0.001"
+                                                <input inputmode="decimal" type="number" name="quantidade_concluida" step="0.001"
                                                        min="{{ $item->quantidade_concluida + 0 }}" max="{{ $item->quantidade_total + 0 }}"
                                                        value="{{ $item->quantidade_total + 0 }}"
                                                        class="form-control form-control-sm" style="width: 90px;">

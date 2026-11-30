@@ -1,3 +1,4 @@
+@use('App\Support\LimitesValidacao')
 @php($funcionario = $funcionario ?? null)
 
 @if ($errors->any())
@@ -7,21 +8,21 @@
 <div class="row g-3">
     <div class="col-md-6">
         <label class="form-label" for="nome">Nome</label>
-        <input type="text" id="nome" name="nome" value="{{ old('nome', $funcionario?->nome) }}"
+        <input maxlength="{{ LimitesValidacao::TEXTO }}" type="text" id="nome" name="nome" value="{{ old('nome', $funcionario?->nome) }}"
                class="form-control @error('nome') is-invalid @enderror" required>
         @error('nome') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 
     <div class="col-md-6">
         <label class="form-label" for="funcao">Função</label>
-        <input type="text" id="funcao" name="funcao" value="{{ old('funcao', $funcionario?->funcao) }}"
+        <input maxlength="{{ LimitesValidacao::TEXTO }}" type="text" id="funcao" name="funcao" value="{{ old('funcao', $funcionario?->funcao) }}"
                class="form-control @error('funcao') is-invalid @enderror" placeholder="Marceneiro, Montador, Auxiliar..." required>
         @error('funcao') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 
     <div class="col-md-6">
         <label class="form-label" for="foto_url">Foto (URL, opcional)</label>
-        <input type="url" id="foto_url" name="foto_url" value="{{ old('foto_url', $funcionario?->foto_url) }}"
+        <input maxlength="{{ LimitesValidacao::TEXTO }}" type="url" id="foto_url" name="foto_url" value="{{ old('foto_url', $funcionario?->foto_url) }}"
                class="form-control @error('foto_url') is-invalid @enderror" placeholder="https://...">
         @error('foto_url') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
