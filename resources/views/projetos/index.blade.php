@@ -31,7 +31,7 @@
             </span>
         </div>
         <div class="cartao cartao-indicador">
-            <span class="cartao-indicador__icone cartao-indicador__icone--verde">
+            <span class="cartao-indicador__icone cartao-indicador__icone--ambar">
                 @include('layouts.partials.icone', ['nome' => 'orcamentos'])
             </span>
             <span>
@@ -49,7 +49,7 @@
             </span>
         </div>
         <div class="cartao cartao-indicador">
-            <span class="cartao-indicador__icone cartao-indicador__icone--vermelho">
+            <span class="cartao-indicador__icone cartao-indicador__icone--verde">
                 @include('layouts.partials.icone', ['nome' => 'check'])
             </span>
             <span>

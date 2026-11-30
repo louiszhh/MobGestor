@@ -26,7 +26,7 @@
             </span>
         </div>
         <div class="cartao cartao-indicador">
-            <span class="cartao-indicador__icone cartao-indicador__icone--verde">
+            <span class="cartao-indicador__icone cartao-indicador__icone--ambar">
                 @include('layouts.partials.icone', ['nome' => 'orcamentos'])
             </span>
             <span>
@@ -44,71 +44,95 @@
             </span>
         </div>
         <div class="cartao cartao-indicador">
-            <span class="cartao-indicador__icone cartao-indicador__icone--vermelho">
+            <span class="cartao-indicador__icone cartao-indicador__icone--verde">
                 @include('layouts.partials.icone', ['nome' => 'orcamentos'])
             </span>
             <span>
-                <span class="cartao-indicador__valor d-block">R$ {{ number_format($indicadores['custo_total_mes'], 2, ',', '.') }}</span>
+                <span class="cartao-indicador__valor cartao-indicador__valor--moeda d-block">R$ {{ number_format($indicadores['custo_total_mes'], 2, ',', '.') }}</span>
                 <span class="cartao-indicador__rotulo">Custo total do mês</span>
             </span>
         </div>
     </div>
 
-    <div class="painel-detalhe">
-        <div class="cartao p-4">
-            <h2 class="h6 mb-3">Faturamento nos últimos 6 meses</h2>
-            <canvas id="grafico-faturamento" height="200"></canvas>
+    <div class="painel-detalhe painel-detalhe--graficos">
+        <div class="cartao">
+            <div class="cartao__cabecalho">
+                <h2>Faturamento nos últimos 6 meses</h2>
+                <span class="cartao__sub">
+                    {{ head($graficoFaturamento['rotulos']) }} – {{ last($graficoFaturamento['rotulos']) }}
+                </span>
+            </div>
+            <div class="grafico-linha">
+                <canvas id="grafico-faturamento"></canvas>
+            </div>
         </div>
-        <div class="cartao p-4">
-            <h2 class="h6 mb-3">Distribuição dos custos</h2>
-            <canvas id="grafico-custos" height="200"></canvas>
+        <div class="cartao">
+            <div class="cartao__cabecalho">
+                <h2>Distribuição dos custos</h2>
+            </div>
+            <div class="grafico-rosca">
+                <div class="grafico-rosca__area">
+                    <canvas id="grafico-custos"></canvas>
+                    <div class="grafico-rosca__centro">
+                        <span class="grafico-rosca__centro-rotulo">Total</span>
+                        <span class="grafico-rosca__centro-valor" id="grafico-custos-total"></span>
+                    </div>
+                </div>
+                <div class="legenda-grafico" id="grafico-custos-legenda"></div>
+            </div>
         </div>
     </div>
 
     <div class="painel-detalhe mt-3">
-        <div class="cartao p-4">
-            <div class="barra-ferramentas justify-content-between">
-                <strong>Projetos recentes</strong>
-                <a href="{{ route('projetos.index') }}" class="btn btn-link px-1">Ver todos</a>
+        <div class="cartao">
+            <div class="cartao__cabecalho">
+                <h2>Alertas de estoque</h2>
+                <a href="{{ route('materiais.index') }}" class="cartao__sub">Ver materiais</a>
             </div>
-            <div class="table-responsive">
-                <table class="tabela">
-                    <thead><tr><th>Projeto</th><th>Cliente</th><th>Situação</th></tr></thead>
-                    <tbody>
-                        @forelse ($projetosRecentes as $projeto)
-                            <tr>
-                                <td><a href="{{ route('projetos.show', $projeto) }}">{{ $projeto->nome }}</a></td>
-                                <td>{{ $projeto->cliente->nome }}</td>
-                                <td><span class="badge-situacao badge-situacao--baixo">{{ $projeto->rotuloStatus() }}</span></td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="3" class="tabela-vazia">Nenhum projeto cadastrado.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
+            <div class="lista-mini">
+                @forelse ($alertasEstoque as $material)
+                    <div class="lista-mini__item">
+                        <span class="icone-miniatura">@include('layouts.partials.icone', ['nome' => 'materiais'])</span>
+                        <div class="lista-mini__texto">
+                            <div class="lista-mini__nome">{{ $material->nome }}</div>
+                            <div class="lista-mini__sub">
+                                {{ collect([$material->categoria, $material->localizacao])->filter()->join(' · ') }}
+                            </div>
+                        </div>
+                        <span class="lista-mini__fim">
+                            <span class="badge-situacao badge-situacao--{{ $material->situacaoEstoque() }}">
+                                {{ $material->rotuloSituacaoEstoque() }}
+                            </span>
+                        </span>
+                    </div>
+                @empty
+                    <div class="tabela-vazia">Nenhum material em alerta.</div>
+                @endforelse
             </div>
         </div>
 
-        <div class="cartao p-4">
-            <div class="barra-ferramentas justify-content-between">
-                <strong>Alertas de estoque</strong>
-                <a href="{{ route('materiais.index') }}" class="btn btn-link px-1">Ver materiais</a>
+        <div class="cartao">
+            <div class="cartao__cabecalho">
+                <h2>Projetos recentes</h2>
+                <a href="{{ route('projetos.index') }}" class="cartao__sub">Ver todos</a>
             </div>
-            <div class="table-responsive">
-                <table class="tabela">
-                    <thead><tr><th>Material</th><th>Estoque</th><th>Mínimo</th></tr></thead>
-                    <tbody>
-                        @forelse ($alertasEstoque as $material)
-                            <tr>
-                                <td>{{ $material->nome }}</td>
-                                <td>{{ $material->estoque_atual + 0 }} {{ $material->unidade }}</td>
-                                <td>{{ $material->estoque_minimo + 0 }} {{ $material->unidade }}</td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="3" class="tabela-vazia">Nenhum material em alerta.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
+            <div class="lista-mini">
+                @forelse ($projetosRecentes as $projeto)
+                    <div class="lista-mini__item">
+                        <span class="icone-miniatura">@include('layouts.partials.icone', ['nome' => 'projetos'])</span>
+                        <div class="lista-mini__texto">
+                            <a href="{{ route('projetos.show', $projeto) }}" class="lista-mini__nome">{{ $projeto->nome }}</a>
+                            <div class="lista-mini__sub">{{ $projeto->cliente->nome }}</div>
+                        </div>
+                        <span class="lista-mini__fim">
+                            <span class="badge-situacao badge-situacao--{{ $projeto->status === 'concluido' ? 'disponivel' : ($projeto->status === 'pausado' ? 'sem_estoque' : 'baixo') }}">
+                                {{ $projeto->rotuloStatus() }}
+                            </span>
+                        </span>
+                    </div>
+                @empty
+                    <div class="tabela-vazia">Nenhum projeto cadastrado.</div>
+                @endforelse
             </div>
         </div>
     </div>

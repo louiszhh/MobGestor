@@ -9,6 +9,11 @@
     </form>
 
     <div class="painel__topo-acoes">
+        {{-- Mostra a lua no tema claro e o sol no escuro (ver resources/js/tema.js). --}}
+        <button type="button" class="painel__icone-acao" id="alterna-tema" aria-label="Alternar tema claro/escuro" title="Alternar tema">
+            <span class="tema-icone-lua">@include('layouts.partials.icone', ['nome' => 'lua'])</span>
+            <span class="tema-icone-sol">@include('layouts.partials.icone', ['nome' => 'sol'])</span>
+        </button>
         <button type="button" class="painel__icone-acao" aria-label="Notificações">
             @include('layouts.partials.icone', ['nome' => 'sino'])
         </button>

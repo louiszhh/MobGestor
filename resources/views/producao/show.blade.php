@@ -173,10 +173,10 @@
                                         </form>
                                     @endif
                                     <form method="POST" action="{{ route('producao.itens.destroy', [$projeto, $item]) }}"
-                                          onsubmit="return confirm('Remover este item?');">
+                                          class="tabela-acoes" onsubmit="return confirm('Remover este item?');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="tabela-acoes" style="border:0;background:none;" aria-label="Remover item">
+                                        <button type="submit" aria-label="Remover item">
                                             @include('layouts.partials.icone', ['nome' => 'lixeira'])
                                         </button>
                                     </form>

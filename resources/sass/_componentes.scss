@@ -3,189 +3,441 @@
 
 .pagina-cabecalho {
     display: flex;
-    align-items: flex-start;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 18px;
 }
 
 .pagina-cabecalho h1 {
     margin: 0;
-    font-size: 1.6rem;
-    font-weight: 600;
+    font-size: 24px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
 }
 
 .pagina-cabecalho p {
-    margin: 4px 0 0;
-    color: #64748b;
-    font-size: 0.9rem;
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 13.5px;
 }
 
-.cartao {
-    background-color: #fff;
-    border: 1px solid var(--painel-borda);
-    border-radius: 12px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+// Botoes: 36px, fonte 13px, icone de 15px ao lado do texto. min-height em vez
+// de height para nao cortar texto que quebre linha em tela estreita.
+.btn {
+    --bs-btn-padding-x: 13px;
+    --bs-btn-padding-y: 0;
+    --bs-btn-font-size: 13px;
+    --bs-btn-font-weight: 500;
+    --bs-btn-border-radius: 8px;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+
+.btn .icone {
+    width: 15px;
+    height: 15px;
+}
+
+.btn-sm {
+    --bs-btn-padding-x: 10px;
+    --bs-btn-font-size: 12.5px;
+    --bs-btn-border-radius: 7px;
+    min-height: 30px;
+}
+
+.btn-sm .icone {
+    width: 14px;
+    height: 14px;
+}
+
+// Primario no accent do tema (no escuro o accent fica mais claro).
+.btn-primary {
+    --bs-btn-bg: var(--accent);
+    --bs-btn-border-color: var(--accent);
+    --bs-btn-hover-bg: var(--accent);
+    --bs-btn-hover-border-color: var(--accent);
+    --bs-btn-active-bg: var(--accent);
+    --bs-btn-active-border-color: var(--accent);
+    --bs-btn-disabled-bg: var(--accent);
+    --bs-btn-disabled-border-color: var(--accent);
+}
+
+.btn-primary:hover {
+    filter: brightness(1.05);
+}
+
+// Secundario: superficie com borda forte.
+.btn-outline-secondary {
+    --bs-btn-color: var(--text);
+    --bs-btn-bg: var(--surface);
+    --bs-btn-border-color: var(--border-strong);
+    --bs-btn-hover-color: var(--text);
+    --bs-btn-hover-bg: var(--row-hover);
+    --bs-btn-hover-border-color: var(--border-strong);
+    --bs-btn-active-color: var(--text);
+    --bs-btn-active-bg: var(--row-hover);
+    --bs-btn-active-border-color: var(--border-strong);
+    --bs-btn-disabled-color: var(--faint);
+    --bs-btn-disabled-bg: var(--surface);
+    --bs-btn-disabled-border-color: var(--border);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--accent);
+    --bs-btn-bg: var(--surface);
+    --bs-btn-border-color: var(--accent);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--accent);
+    --bs-btn-hover-border-color: var(--accent);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--accent);
+    --bs-btn-active-border-color: var(--accent);
+}
+
+// Superficie padrao: borda fina, sem sombra.
+.cartao,
+.card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+.card {
+    --bs-card-bg: var(--surface);
+    --bs-card-border-color: var(--border);
+    --bs-card-cap-bg: var(--head-bg);
 }
 
 .cartoes-indicadores {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-    margin-bottom: 20px;
+    gap: 12px;
+    margin-bottom: 18px;
 }
 
+// Card de indicador: rotulo com bolinha de cor em cima, valor grande em mono
+// embaixo. O markup das views e [icone] [span > valor, rotulo]; o span interno
+// usa display: contents para valor e rotulo entrarem direto no grid, e o icone
+// vira a bolinha (o svg dele fica oculto).
 .cartao-indicador {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+        "bolinha rotulo"
+        "valor valor";
     align-items: center;
-    gap: 14px;
-    padding: 18px 20px;
+    column-gap: 7px;
+    row-gap: 6px;
+    padding: 13px 15px;
+}
+
+.cartao-indicador > span:not(.cartao-indicador__icone) {
+    display: contents;
 }
 
 .cartao-indicador__icone {
-    width: 44px;
-    height: 44px;
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 10px;
+    grid-area: bolinha;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
 }
 
-.cartao-indicador__icone--azul { background: #dbeafe; color: #2563eb; }
-.cartao-indicador__icone--verde { background: #dcfce7; color: #16a34a; }
-.cartao-indicador__icone--ambar { background: #fef3c7; color: #d97706; }
-.cartao-indicador__icone--vermelho { background: #fee2e2; color: #dc2626; }
+.cartao-indicador__icone .icone {
+    display: none;
+}
+
+.cartao-indicador__icone--azul { background: var(--accent); }
+.cartao-indicador__icone--verde { background: var(--ok-dot); }
+.cartao-indicador__icone--ambar { background: var(--warn-dot); }
+.cartao-indicador__icone--vermelho { background: var(--bad-dot); }
 
 .cartao-indicador__valor {
-    font-size: 1.5rem;
-    font-weight: 600;
-    line-height: 1.1;
+    grid-area: valor;
+    min-width: 0;
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.cartao-indicador__valor--moeda {
+    font-size: 22px;
 }
 
 .cartao-indicador__rotulo {
-    color: #64748b;
-    font-size: 0.8rem;
+    grid-area: rotulo;
+    min-width: 0;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
 }
 
+// Barra de busca e filtros no topo de um card de listagem. Os campos ficam
+// compactos (32px) e com fundo sutil, como no prototipo.
 .barra-ferramentas {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
-    padding: 16px;
-    border-bottom: 1px solid var(--painel-borda);
+    gap: 10px;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
 }
 
 .barra-ferramentas__busca {
     flex-grow: 1;
-    min-width: 200px;
+    min-width: 180px;
     max-width: 320px;
+}
+
+.barra-ferramentas .form-control,
+.barra-ferramentas .form-select {
+    height: 32px;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-color: var(--border);
+    border-radius: 7px;
+    background-color: var(--app-bg);
+    color: var(--text);
+    font-size: 13px;
+}
+
+.barra-ferramentas .btn {
+    height: 32px;
+    font-size: 13px;
 }
 
 .tabela {
     width: 100%;
     border-collapse: collapse;
+    font-size: 13px;
 }
 
 .tabela th {
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--painel-borda);
+    padding: 9px 14px;
+    background: var(--head-bg);
+    border-bottom: 1px solid var(--border);
+    color: var(--faint);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
     text-align: left;
     text-transform: uppercase;
-    letter-spacing: 0.03em;
-    font-size: 0.75rem;
-    color: #64748b;
+    white-space: nowrap;
 }
 
 .tabela td {
-    padding: 14px 16px;
-    border-bottom: 1px solid #f1f5f9;
-    font-size: 0.875rem;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
     vertical-align: middle;
 }
 
-.tabela tr:last-child td {
+.tabela tbody tr:last-child td {
     border-bottom: 0;
 }
 
+.tabela tbody tr:hover {
+    background: var(--row-hover);
+}
+
+.tabela .num {
+    text-align: right;
+}
+
+// Celula de material: icone em tile + nome, com especificacao opcional na
+// segunda linha (.tabela__material-spec).
 .tabela__material {
     display: flex;
     align-items: center;
-    gap: 12px;
-    font-weight: 600;
+    gap: 11px;
+    font-weight: 550;
+    letter-spacing: -0.01em;
+}
+
+.tabela__material-spec {
+    display: block;
+    margin-top: 1px;
+    color: var(--faint);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0;
 }
 
 .icone-miniatura {
-    width: 38px;
-    height: 38px;
+    width: 32px;
+    height: 32px;
     flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--app-bg);
+    color: var(--muted);
+}
+
+.icone-miniatura .icone {
+    width: 16px;
+    height: 16px;
+}
+
+// Barra de nivel de estoque (4px) abaixo do numero, colorida pela situacao.
+// A largura vem inline da view (style="width: N%").
+.nivel-estoque {
+    min-width: 96px;
+}
+
+.nivel-estoque__barra {
+    height: 4px;
+    margin-top: 5px;
+    border-radius: 2px;
+    background: var(--track);
+    overflow: hidden;
+}
+
+.nivel-estoque__barra > span {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+}
+
+.nivel-estoque--disponivel .nivel-estoque__barra > span { background: var(--ok-dot); }
+.nivel-estoque--baixo .nivel-estoque__barra > span { background: var(--warn-dot); }
+.nivel-estoque--sem_estoque .nivel-estoque__barra > span { background: var(--bad-dot); }
+
+// Pilula de situacao com bolinha. A bolinha e um pseudo-elemento, entao as
+// views nao precisam de markup extra.
+.badge-situacao {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    border-radius: 8px;
-    background: #f1f5f9;
-    color: #64748b;
-}
-
-.badge-situacao {
-    display: inline-block;
-    padding: 3px 10px;
+    gap: 6px;
+    height: 23px;
+    padding: 0 9px 0 8px;
     border-radius: 999px;
-    font-size: 0.72rem;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 550;
+    white-space: nowrap;
 }
 
-.badge-situacao--disponivel { background: #dcfce7; color: #15803d; }
-.badge-situacao--baixo { background: #fef3c7; color: #b45309; }
-.badge-situacao--sem_estoque { background: #fee2e2; color: #b91c1c; }
+.badge-situacao::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
 
+.badge-situacao--disponivel { background: var(--ok-bg); color: var(--ok-text); }
+.badge-situacao--disponivel::before { background: var(--ok-dot); }
+.badge-situacao--baixo { background: var(--warn-bg); color: var(--warn-text); }
+.badge-situacao--baixo::before { background: var(--warn-dot); }
+.badge-situacao--sem_estoque { background: var(--bad-bg); color: var(--bad-text); }
+.badge-situacao--sem_estoque::before { background: var(--bad-dot); }
+
+// Acoes da linha: icones sem borda; excluir fica vermelho no hover. Botoes de
+// texto (.btn, ex. "Abrir custos") ficam fora dessas regras e nao quebram linha.
 .tabela-acoes {
     display: flex;
     justify-content: flex-end;
-    gap: 6px;
+    gap: 4px;
 }
 
-.tabela-acoes a,
-.tabela-acoes button {
-    display: inline-flex;
-    padding: 6px;
-    border: 1px solid var(--painel-borda);
-    border-radius: 8px;
-    background: #fff;
-    color: #475569;
-    line-height: 0;
+.tabela-acoes .btn {
+    white-space: nowrap;
+}
+
+.tabela-acoes a:not(.btn),
+.tabela-acoes button:not(.btn) {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--faint);
     cursor: pointer;
 }
 
-.tabela-acoes a:hover {
-    background: #f1f5f9;
+.tabela-acoes .icone {
+    width: 15px;
+    height: 15px;
 }
 
-.tabela-acoes button:hover {
-    border-color: #fecaca;
-    background: #fee2e2;
-    color: #dc2626;
+.tabela-acoes a:not(.btn):hover {
+    background: var(--row-hover);
+    color: var(--text);
+}
+
+.tabela-acoes button:not(.btn):hover {
+    background: var(--bad-bg);
+    color: var(--bad-text);
 }
 
 .rodape-tabela {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 14px 16px;
-    color: #64748b;
-    font-size: 0.8rem;
+    gap: 10px;
+    padding: 11px 14px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12.5px;
 }
 
+// Paginacao do Laravel (markup Bootstrap 5) no estilo do prototipo.
 .rodape-tabela .pagination {
+    --bs-pagination-padding-x: 8px;
+    --bs-pagination-padding-y: 0;
+    --bs-pagination-font-size: 13px;
+    --bs-pagination-color: var(--muted);
+    --bs-pagination-bg: var(--surface);
+    --bs-pagination-border-color: var(--border);
+    --bs-pagination-border-radius: 7px;
+    --bs-pagination-hover-color: var(--text);
+    --bs-pagination-hover-bg: var(--surface);
+    --bs-pagination-hover-border-color: var(--border-strong);
+    --bs-pagination-focus-box-shadow: none;
+    --bs-pagination-active-color: var(--accent);
+    --bs-pagination-active-bg: var(--accent-soft);
+    --bs-pagination-active-border-color: var(--accent-soft);
+    --bs-pagination-disabled-color: var(--faint);
+    --bs-pagination-disabled-bg: var(--surface);
+    --bs-pagination-disabled-border-color: var(--border);
+    gap: 5px;
+    margin: 0;
+}
+
+.rodape-tabela .page-link {
+    min-width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 7px !important;
+    margin-left: 0 !important;
+}
+
+.rodape-tabela .page-item.active .page-link {
+    font-weight: 600;
+}
+
+.rodape-tabela nav p {
     margin: 0;
 }
 
 .tabela-vazia {
     padding: 40px 16px;
     text-align: center;
-    color: #94a3b8;
+    color: var(--faint);
 }
 
 @media (max-width: 991px) {
@@ -206,16 +458,16 @@
     margin: 0;
     padding: 16px;
     list-style: none;
-    background: #fff;
-    border: 1px solid var(--painel-borda);
-    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
 }
 
 .fluxo-passos__item {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #94a3b8;
+    color: var(--faint);
     font-size: 0.85rem;
     font-weight: 600;
 }
@@ -227,15 +479,15 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: #e2e8f0;
-    color: #64748b;
+    background: var(--track);
+    color: var(--muted);
     font-size: 0.78rem;
 }
 
-.fluxo-passos__item--ativo { color: #1e293b; }
-.fluxo-passos__item--ativo .fluxo-passos__numero { background: #2563eb; color: #fff; }
-.fluxo-passos__item--concluido { color: #16a34a; }
-.fluxo-passos__item--concluido .fluxo-passos__numero { background: #16a34a; color: #fff; }
+.fluxo-passos__item--ativo { color: var(--text); }
+.fluxo-passos__item--ativo .fluxo-passos__numero { background: var(--accent); color: #fff; }
+.fluxo-passos__item--concluido { color: var(--ok-text); }
+.fluxo-passos__item--concluido .fluxo-passos__numero { background: var(--ok-dot); color: #fff; }
 .fluxo-passos__item--concluido .fluxo-passos__numero .icone { width: 14px; height: 14px; }
 
 // Abas de navegacao dentro de uma pagina de detalhe (prototipo 05).
@@ -243,23 +495,23 @@
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
-    border-bottom: 1px solid var(--painel-borda);
+    border-bottom: 1px solid var(--border);
 }
 
 .abas__item {
     padding: 10px 16px;
-    color: #64748b;
+    color: var(--muted);
     font-size: 0.88rem;
     font-weight: 600;
     text-decoration: none;
     border-bottom: 2px solid transparent;
 }
 
-.abas__item:hover { color: #1e293b; }
+.abas__item:hover { color: var(--text); }
 
 .abas__item--ativo {
-    color: #2563eb;
-    border-bottom-color: #2563eb;
+    color: var(--accent);
+    border-bottom-color: var(--accent);
 }
 
 // Grade de dois cartoes lado a lado numa pagina de detalhe.
@@ -267,6 +519,177 @@
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 16px;
+}
+
+// Grafico de linha mais largo que o donut ao lado, como no prototipo.
+.painel-detalhe--graficos {
+    grid-template-columns: 1.55fr 1fr;
+    gap: 14px;
+}
+
+@media (max-width: 960px) {
+    .painel-detalhe--graficos { grid-template-columns: 1fr; }
+}
+
+// Cabecalho de card: titulo a esquerda, texto auxiliar (ou link) a direita.
+.cartao__cabecalho {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px 0;
+}
+
+.cartao__cabecalho h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.cartao__sub {
+    color: var(--faint);
+    font-size: 12px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+a.cartao__sub:hover {
+    color: var(--accent);
+}
+
+.grafico-linha {
+    padding: 10px 14px 16px;
+}
+
+// Donut com o total sobreposto ao centro e legenda abaixo.
+.grafico-rosca {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+}
+
+.grafico-rosca__area {
+    position: relative;
+    width: 168px;
+    height: 168px;
+}
+
+.grafico-rosca__centro {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.grafico-rosca__centro-rotulo {
+    color: var(--faint);
+    font-size: 11px;
+}
+
+.grafico-rosca__centro-valor {
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.legenda-grafico {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.legenda-grafico__item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+}
+
+.legenda-grafico__cor {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    border-radius: 3px;
+}
+
+.legenda-grafico__nome {
+    color: var(--muted);
+}
+
+.legenda-grafico__valor {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.legenda-grafico__percentual {
+    min-width: 34px;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 12px;
+    text-align: right;
+}
+
+// Lista compacta dentro de card (alertas de estoque, projetos recentes).
+.lista-mini {
+    display: flex;
+    flex-direction: column;
+}
+
+.lista-mini__item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 16px;
+    border-top: 1px solid var(--border);
+}
+
+.lista-mini__item:first-child {
+    border-top: 0;
+}
+
+.lista-mini .icone-miniatura {
+    width: 30px;
+    height: 30px;
+}
+
+.lista-mini .icone-miniatura .icone {
+    width: 15px;
+    height: 15px;
+}
+
+.lista-mini__texto {
+    min-width: 0;
+}
+
+.lista-mini__nome {
+    display: block;
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 550;
+    text-decoration: none;
+}
+
+a.lista-mini__nome:hover {
+    color: var(--accent);
+}
+
+.lista-mini__sub {
+    color: var(--faint);
+    font-size: 12px;
+}
+
+.lista-mini__fim {
+    margin-left: auto;
+    flex-shrink: 0;
 }
 
 .lista-dados {
@@ -280,13 +703,13 @@
     justify-content: space-between;
     gap: 16px;
     padding-bottom: 8px;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid var(--border);
 }
 
 .lista-dados > div:last-child { border-bottom: 0; padding-bottom: 0; }
 
 .lista-dados dt {
-    color: #64748b;
+    color: var(--muted);
     font-weight: 600;
     font-size: 0.82rem;
 }
@@ -309,14 +732,14 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: #334155;
+    background: #2B3444;
     color: #fff;
     font-weight: 600;
     font-size: 0.78rem;
     object-fit: cover;
 }
 
-.avatar--img { background: #e2e8f0; }
+.avatar--img { background: var(--track); }
 
 // Barra de progresso do checklist e da lista de producao (prototipo 06).
 .barra-progresso {
@@ -324,7 +747,7 @@
     max-width: 160px;
     height: 6px;
     border-radius: 999px;
-    background: #e2e8f0;
+    background: var(--track);
     overflow: hidden;
 }
 
@@ -332,7 +755,7 @@
     display: block;
     height: 100%;
     border-radius: 999px;
-    background: #2563eb;
+    background: var(--accent);
 }
 
 @media (max-width: 767px) {
@@ -354,9 +777,9 @@
 .leitor-codigo-modal__conteudo {
     width: 100%;
     max-width: 420px;
-    background: #fff;
-    border-radius: 12px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
     overflow: hidden;
 }
 
@@ -366,13 +789,13 @@
     justify-content: space-between;
     padding: 14px 16px;
     font-weight: 600;
-    border-bottom: 1px solid var(--painel-borda);
+    border-bottom: 1px solid var(--border);
 }
 
 .leitor-codigo-modal__aviso {
     margin: 0;
     padding: 16px;
-    color: #b45309;
+    color: var(--warn-text);
     font-size: 0.85rem;
 }
 
@@ -382,11 +805,15 @@
 
 // Cabecalho de agrupamento dentro da tabela (ex.: ambiente do projeto).
 .tabela__grupo td {
-    padding: 10px 16px;
-    background: #f8fafc;
-    font-size: 0.78rem;
+    padding: 8px 14px;
+    background: var(--head-bg);
+    font-size: 10.5px;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: #475569;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+}
+
+.tabela tbody tr.tabela__grupo:hover {
+    background: transparent;
 }
