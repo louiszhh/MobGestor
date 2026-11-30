@@ -29,9 +29,9 @@ Route::get('/', function () {
 
 Auth::routes();
 
-Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+Route::middleware(['auth', 'throttle:autenticado'])->group(function () {
+    Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
-Route::middleware('auth')->group(function () {
     // Entrada de estoque (RF11 + RF14) para material ja cadastrado, precisa vir
     // antes do resource para nao conflitar com a rota de edicao de materiais.
     Route::get('materiais/entrada', [EntradaEstoqueController::class, 'create'])->name('materiais.entrada.create');

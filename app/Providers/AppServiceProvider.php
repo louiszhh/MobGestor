@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
@@ -34,5 +37,21 @@ class AppServiceProvider extends ServiceProvider
 
         // Mensagem de "decimal:0,N" mostra so o maximo de casas (N).
         Validator::replacer('decimal', fn (string $mensagem, string $atributo, string $regra, array $parametros) => str_replace(':decimal', (string) end($parametros), $mensagem));
+
+        $this->configurarLimitesDeRequisicao();
+    }
+
+    // Limites pensados para uma marcenaria com poucos usuarios
+    // simultaneos. Barram abuso e forca bruta sem atrapalhar o uso normal.
+    private function configurarLimitesDeRequisicao(): void
+    {
+        // Telas internas: limite por usuario logado.
+        RateLimiter::for('autenticado', fn (Request $request) => Limit::perMinute(300)
+            ->by($request->user()?->id ?: $request->ip()));
+
+        // Login, cadastro e recuperacao de senha: limite por IP. O login ainda
+        // tem o bloqueio proprio do laravel/ui (5 tentativas por e-mail e IP).
+        RateLimiter::for('acesso-publico', fn (Request $request) => Limit::perMinute(20)
+            ->by($request->ip()));
     }
 }

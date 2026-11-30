@@ -27,6 +27,11 @@ class ResetPasswordController extends Controller
      */
     protected $redirectTo = '/home';
 
+    public function __construct()
+    {
+        $this->middleware('throttle:acesso-publico')->only('reset');
+    }
+
     // Mesmas regras de senha do cadastro de usuario.
     protected function rules()
     {
