@@ -41,41 +41,64 @@
 .cartoes-indicadores {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-    margin-bottom: 20px;
+    gap: 12px;
+    margin-bottom: 18px;
 }
 
+// Card de indicador: rotulo com bolinha de cor em cima, valor grande em mono
+// embaixo. O markup das views e [icone] [span > valor, rotulo]; o span interno
+// usa display: contents para valor e rotulo entrarem direto no grid, e o icone
+// vira a bolinha (o svg dele fica oculto).
 .cartao-indicador {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+        "bolinha rotulo"
+        "valor valor";
     align-items: center;
-    gap: 14px;
-    padding: 18px 20px;
+    column-gap: 7px;
+    row-gap: 6px;
+    padding: 13px 15px;
+}
+
+.cartao-indicador > span:not(.cartao-indicador__icone) {
+    display: contents;
 }
 
 .cartao-indicador__icone {
-    width: 44px;
-    height: 44px;
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 10px;
+    grid-area: bolinha;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
 }
 
-.cartao-indicador__icone--azul { background: #dbeafe; color: #2563eb; }
-.cartao-indicador__icone--verde { background: #dcfce7; color: #16a34a; }
-.cartao-indicador__icone--ambar { background: #fef3c7; color: #d97706; }
-.cartao-indicador__icone--vermelho { background: #fee2e2; color: #dc2626; }
+.cartao-indicador__icone .icone {
+    display: none;
+}
+
+.cartao-indicador__icone--azul { background: var(--accent); }
+.cartao-indicador__icone--verde { background: var(--ok-dot); }
+.cartao-indicador__icone--ambar { background: var(--warn-dot); }
+.cartao-indicador__icone--vermelho { background: var(--bad-dot); }
 
 .cartao-indicador__valor {
-    font-size: 1.5rem;
-    font-weight: 600;
-    line-height: 1.1;
+    grid-area: valor;
+    min-width: 0;
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
 }
 
 .cartao-indicador__rotulo {
-    color: #64748b;
-    font-size: 0.8rem;
+    grid-area: rotulo;
+    min-width: 0;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
 }
 
 // Barra de busca e filtros no topo de um card de listagem. Os campos ficam
