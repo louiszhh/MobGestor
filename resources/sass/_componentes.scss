@@ -78,124 +78,258 @@
     font-size: 0.8rem;
 }
 
+// Barra de busca e filtros no topo de um card de listagem. Os campos ficam
+// compactos (32px) e com fundo sutil, como no prototipo.
 .barra-ferramentas {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
-    padding: 16px;
-    border-bottom: 1px solid var(--painel-borda);
+    gap: 10px;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
 }
 
 .barra-ferramentas__busca {
     flex-grow: 1;
-    min-width: 200px;
+    min-width: 180px;
     max-width: 320px;
+}
+
+.barra-ferramentas .form-control,
+.barra-ferramentas .form-select {
+    height: 32px;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-color: var(--border);
+    border-radius: 7px;
+    background-color: var(--app-bg);
+    color: var(--text);
+    font-size: 13px;
+}
+
+.barra-ferramentas .btn {
+    height: 32px;
+    font-size: 13px;
 }
 
 .tabela {
     width: 100%;
     border-collapse: collapse;
+    font-size: 13px;
 }
 
 .tabela th {
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--painel-borda);
+    padding: 9px 14px;
+    background: var(--head-bg);
+    border-bottom: 1px solid var(--border);
+    color: var(--faint);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
     text-align: left;
     text-transform: uppercase;
-    letter-spacing: 0.03em;
-    font-size: 0.75rem;
-    color: #64748b;
+    white-space: nowrap;
 }
 
 .tabela td {
-    padding: 14px 16px;
-    border-bottom: 1px solid #f1f5f9;
-    font-size: 0.875rem;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
     vertical-align: middle;
 }
 
-.tabela tr:last-child td {
+.tabela tbody tr:last-child td {
     border-bottom: 0;
 }
 
+.tabela tbody tr:hover {
+    background: var(--row-hover);
+}
+
+.tabela .num {
+    text-align: right;
+}
+
+// Celula de material: icone em tile + nome, com especificacao opcional na
+// segunda linha (.tabela__material-spec).
 .tabela__material {
     display: flex;
     align-items: center;
-    gap: 12px;
-    font-weight: 600;
+    gap: 11px;
+    font-weight: 550;
+    letter-spacing: -0.01em;
+}
+
+.tabela__material-spec {
+    display: block;
+    margin-top: 1px;
+    color: var(--faint);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0;
 }
 
 .icone-miniatura {
-    width: 38px;
-    height: 38px;
+    width: 32px;
+    height: 32px;
     flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--app-bg);
+    color: var(--muted);
+}
+
+.icone-miniatura .icone {
+    width: 16px;
+    height: 16px;
+}
+
+// Barra de nivel de estoque (4px) abaixo do numero, colorida pela situacao.
+// A largura vem inline da view (style="width: N%").
+.nivel-estoque {
+    min-width: 96px;
+}
+
+.nivel-estoque__barra {
+    height: 4px;
+    margin-top: 5px;
+    border-radius: 2px;
+    background: var(--track);
+    overflow: hidden;
+}
+
+.nivel-estoque__barra > span {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+}
+
+.nivel-estoque--disponivel .nivel-estoque__barra > span { background: var(--ok-dot); }
+.nivel-estoque--baixo .nivel-estoque__barra > span { background: var(--warn-dot); }
+.nivel-estoque--sem_estoque .nivel-estoque__barra > span { background: var(--bad-dot); }
+
+// Pilula de situacao com bolinha. A bolinha e um pseudo-elemento, entao as
+// views nao precisam de markup extra.
+.badge-situacao {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    border-radius: 8px;
-    background: #f1f5f9;
-    color: #64748b;
-}
-
-.badge-situacao {
-    display: inline-block;
-    padding: 3px 10px;
+    gap: 6px;
+    height: 23px;
+    padding: 0 9px 0 8px;
     border-radius: 999px;
-    font-size: 0.72rem;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 550;
+    white-space: nowrap;
 }
 
-.badge-situacao--disponivel { background: #dcfce7; color: #15803d; }
-.badge-situacao--baixo { background: #fef3c7; color: #b45309; }
-.badge-situacao--sem_estoque { background: #fee2e2; color: #b91c1c; }
+.badge-situacao::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
 
+.badge-situacao--disponivel { background: var(--ok-bg); color: var(--ok-text); }
+.badge-situacao--disponivel::before { background: var(--ok-dot); }
+.badge-situacao--baixo { background: var(--warn-bg); color: var(--warn-text); }
+.badge-situacao--baixo::before { background: var(--warn-dot); }
+.badge-situacao--sem_estoque { background: var(--bad-bg); color: var(--bad-text); }
+.badge-situacao--sem_estoque::before { background: var(--bad-dot); }
+
+// Acoes da linha: icones sem borda; excluir fica vermelho no hover.
 .tabela-acoes {
     display: flex;
     justify-content: flex-end;
-    gap: 6px;
+    gap: 4px;
 }
 
 .tabela-acoes a,
 .tabela-acoes button {
-    display: inline-flex;
-    padding: 6px;
-    border: 1px solid var(--painel-borda);
-    border-radius: 8px;
-    background: #fff;
-    color: #475569;
-    line-height: 0;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--faint);
     cursor: pointer;
 }
 
+.tabela-acoes .icone {
+    width: 15px;
+    height: 15px;
+}
+
 .tabela-acoes a:hover {
-    background: #f1f5f9;
+    background: var(--row-hover);
+    color: var(--text);
 }
 
 .tabela-acoes button:hover {
-    border-color: #fecaca;
-    background: #fee2e2;
-    color: #dc2626;
+    background: var(--bad-bg);
+    color: var(--bad-text);
 }
 
 .rodape-tabela {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 14px 16px;
-    color: #64748b;
-    font-size: 0.8rem;
+    gap: 10px;
+    padding: 11px 14px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12.5px;
 }
 
+// Paginacao do Laravel (markup Bootstrap 5) no estilo do prototipo.
 .rodape-tabela .pagination {
+    --bs-pagination-padding-x: 8px;
+    --bs-pagination-padding-y: 0;
+    --bs-pagination-font-size: 13px;
+    --bs-pagination-color: var(--muted);
+    --bs-pagination-bg: var(--surface);
+    --bs-pagination-border-color: var(--border);
+    --bs-pagination-border-radius: 7px;
+    --bs-pagination-hover-color: var(--text);
+    --bs-pagination-hover-bg: var(--surface);
+    --bs-pagination-hover-border-color: var(--border-strong);
+    --bs-pagination-focus-box-shadow: none;
+    --bs-pagination-active-color: var(--accent);
+    --bs-pagination-active-bg: var(--accent-soft);
+    --bs-pagination-active-border-color: var(--accent-soft);
+    --bs-pagination-disabled-color: var(--faint);
+    --bs-pagination-disabled-bg: var(--surface);
+    --bs-pagination-disabled-border-color: var(--border);
+    gap: 5px;
+    margin: 0;
+}
+
+.rodape-tabela .page-link {
+    min-width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 7px !important;
+    margin-left: 0 !important;
+}
+
+.rodape-tabela .page-item.active .page-link {
+    font-weight: 600;
+}
+
+.rodape-tabela nav p {
     margin: 0;
 }
 
 .tabela-vazia {
     padding: 40px 16px;
     text-align: center;
-    color: #94a3b8;
+    color: var(--faint);
 }
 
 @media (max-width: 991px) {
@@ -392,11 +526,15 @@
 
 // Cabecalho de agrupamento dentro da tabela (ex.: ambiente do projeto).
 .tabela__grupo td {
-    padding: 10px 16px;
-    background: #f8fafc;
-    font-size: 0.78rem;
+    padding: 8px 14px;
+    background: var(--head-bg);
+    font-size: 10.5px;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: #475569;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+}
+
+.tabela tbody tr.tabela__grupo:hover {
+    background: transparent;
 }
