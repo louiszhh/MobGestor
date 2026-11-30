@@ -32,6 +32,20 @@ class MaterialTest extends TestCase
         $this->assertSame('Disponível', $material->rotuloSituacaoEstoque());
     }
 
+    public function test_nivel_de_estoque_usa_tres_vezes_o_minimo_como_barra_cheia(): void
+    {
+        $nivel = fn (float $atual, float $minimo) => (new Material(['estoque_atual' => $atual, 'estoque_minimo' => $minimo]))
+            ->percentualNivelEstoque();
+
+        $this->assertSame(100, $nivel(30, 10));
+        $this->assertSame(100, $nivel(500, 10));
+        $this->assertSame(33, $nivel(10, 10));
+        $this->assertSame(50, $nivel(15, 10));
+        $this->assertSame(100, $nivel(5, 0));
+        $this->assertSame(6, $nivel(0, 10));
+        $this->assertSame(6, $nivel(0.1, 10));
+    }
+
     public function test_existem_oito_categorias(): void
     {
         $this->assertCount(8, Material::CATEGORIAS);

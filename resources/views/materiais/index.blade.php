@@ -13,10 +13,10 @@
             <a href="{{ route('materiais.movimentacoes.index') }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
                 @include('layouts.partials.icone', ['nome' => 'relatorios']) Movimentações
             </a>
-            <a href="{{ route('materiais.entrada.create') }}" class="btn btn-outline-primary d-inline-flex align-items-center gap-2">
+            <a href="{{ route('materiais.entrada.create') }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
                 @include('layouts.partials.icone', ['nome' => 'estoque']) Entrada de material
             </a>
-            <a href="{{ route('materiais.saida.create') }}" class="btn btn-outline-primary d-inline-flex align-items-center gap-2">
+            <a href="{{ route('materiais.saida.create') }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
                 @include('layouts.partials.icone', ['nome' => 'sair']) Saída de material
             </a>
             <a href="{{ route('materiais.create') }}" class="btn btn-primary d-inline-flex align-items-center gap-2">
@@ -93,10 +93,9 @@
                     <tr>
                         <th>Material</th>
                         <th>Categoria</th>
-                        <th>Especificação</th>
                         <th>Unidade</th>
-                        <th>Estoque atual</th>
-                        <th>Estoque mínimo</th>
+                        <th class="num">Estoque</th>
+                        <th class="num">Mínimo</th>
                         <th>Situação</th>
                         <th>Localização</th>
                         <th class="text-end">Ações</th>
@@ -108,20 +107,29 @@
                             <td>
                                 <span class="tabela__material">
                                     <span class="icone-miniatura">@include('layouts.partials.icone', ['nome' => 'materiais'])</span>
-                                    {{ $material->nome }}
+                                    <span>
+                                        {{ $material->nome }}
+                                        @if ($material->especificacao)
+                                            <span class="tabela__material-spec">{{ $material->especificacao }}</span>
+                                        @endif
+                                    </span>
                                 </span>
                             </td>
-                            <td>{{ $material->categoria }}</td>
-                            <td>{{ $material->especificacao ?: '-' }}</td>
+                            <td class="text-body-secondary">{{ $material->categoria }}</td>
                             <td>{{ $material->unidade }}</td>
-                            <td>{{ $material->estoque_atual + 0 }}</td>
-                            <td>{{ $material->estoque_minimo + 0 }}</td>
+                            <td class="num nivel-estoque nivel-estoque--{{ $material->situacaoEstoque() }}">
+                                <span class="mono">{{ $material->estoque_atual + 0 }}</span>
+                                <div class="nivel-estoque__barra">
+                                    <span style="width: {{ $material->percentualNivelEstoque() }}%"></span>
+                                </div>
+                            </td>
+                            <td class="num mono">{{ $material->estoque_minimo + 0 }}</td>
                             <td>
                                 <span class="badge-situacao badge-situacao--{{ $material->situacaoEstoque() }}">
                                     {{ $material->rotuloSituacaoEstoque() }}
                                 </span>
                             </td>
-                            <td>{{ $material->localizacao ?: '-' }}</td>
+                            <td class="text-body-secondary">{{ $material->localizacao ?: '-' }}</td>
                             <td>
                                 <span class="tabela-acoes">
                                     <a href="{{ route('materiais.edit', $material) }}" aria-label="Editar material">
@@ -140,7 +148,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="tabela-vazia">Nenhum material encontrado.</td>
+                            <td colspan="8" class="tabela-vazia">Nenhum material encontrado.</td>
                         </tr>
                     @endforelse
                 </tbody>

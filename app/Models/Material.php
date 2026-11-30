@@ -81,6 +81,25 @@ class Material extends Model
         };
     }
 
+    // Preenchimento da barra de nivel de estoque na listagem, de 0 a 100.
+    // Referencia: 3x o estoque minimo enche a barra, entao um item no limite do
+    // minimo aparece com cerca de um terco. Sem minimo definido, qualquer
+    // quantidade positiva enche a barra. O piso de 6% mantem visivel a cor da
+    // situacao mesmo com estoque zerado.
+    public function percentualNivelEstoque(): int
+    {
+        $atual = (float) $this->estoque_atual;
+        $minimo = (float) $this->estoque_minimo;
+
+        if ($atual <= 0) {
+            return 6;
+        }
+
+        $proporcao = $minimo > 0 ? $atual / ($minimo * 3) : 1;
+
+        return (int) round(max(0.06, min(1, $proporcao)) * 100);
+    }
+
     public function scopeDaCategoria(Builder $query, ?string $categoria): Builder
     {
         return $query->when(
