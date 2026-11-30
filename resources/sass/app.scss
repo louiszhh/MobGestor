@@ -8,6 +8,9 @@
 // Bootstrap
 @import 'bootstrap/scss/bootstrap';
 
+// Paleta do refresh visual (claro/escuro)
+@import 'tokens';
+
 // Painel (sidebar + barra superior)
 @import 'painel';
 

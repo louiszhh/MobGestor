@@ -1,0 +1,67 @@
+// Paleta do refresh visual, valores copiados de docs/design/mobgestor_refresh.html.
+// Tema claro no :root, escuro quando o elemento raiz tiver data-bs-theme="dark"
+// (mesmo atributo que o Bootstrap 5.3 usa para o modo escuro dele).
+
+:root {
+    --app-bg: #F6F7F9;
+    --surface: #FFFFFF;
+    --sidebar-bg: #FFFFFF;
+    --border: #E7E9EE;
+    --border-strong: #D7DAE1;
+    --text: #1B2430;
+    --muted: #6B7280;
+    --faint: #9AA1AD;
+    --accent: #2F6BF6;
+    --accent-soft: #EAF1FE;
+    --row-hover: #F4F6F9;
+    --head-bg: #FAFBFC;
+
+    --ok-dot: #17B26A;
+    --ok-text: #067647;
+    --ok-bg: #ECFDF3;
+    --warn-dot: #F79009;
+    --warn-text: #B54708;
+    --warn-bg: #FFFAEB;
+    --bad-dot: #F04438;
+    --bad-text: #B42318;
+    --bad-bg: #FEF3F2;
+
+    // Fatias do grafico de distribuicao de custos.
+    --c-mat: #2F6BF6;
+    --c-mao: #F79009;
+    --c-desp: #17B26A;
+
+    // Fundo da barra de nivel de estoque.
+    --track: #EDEFF3;
+}
+
+// Os "dot" de status nao mudam no escuro, como no prototipo.
+[data-bs-theme="dark"] {
+    --app-bg: #0E1116;
+    --surface: #151A21;
+    --sidebar-bg: #11151B;
+    --border: #242B35;
+    --border-strong: #2E3640;
+    --text: #E6E9EE;
+    --muted: #9BA3AF;
+    --faint: #6B7480;
+    --accent: #5B8DEF;
+    --accent-soft: #18243B;
+    --row-hover: #1A212A;
+    --head-bg: #121821;
+
+    --ok-text: #58D6A0;
+    --ok-bg: #0E2B1F;
+    --warn-text: #E7B85C;
+    --warn-bg: #2A2210;
+    --bad-text: #EF8A82;
+    --bad-bg: #2A1616;
+
+    --c-mat: #5B8DEF;
+    --c-mao: #E7B85C;
+    --c-desp: #58D6A0;
+
+    --track: #232A34;
+
+    color-scheme: dark;
+}
