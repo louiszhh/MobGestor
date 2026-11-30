@@ -3,7 +3,7 @@
 
 :root {
     --painel-largura-sidebar: 234px;
-    --painel-altura-topo: 64px;
+    --painel-altura-topo: 60px;
     --painel-borda: var(--border);
 }
 
@@ -166,32 +166,46 @@
     height: var(--painel-altura-topo);
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: 0 20px;
-    background-color: #fff;
-    border-bottom: 1px solid var(--painel-borda);
+    gap: 14px;
+    padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
     z-index: 20;
 }
 
-.painel__botao-menu {
-    display: inline-flex;
-    padding: 6px;
-    border: 0;
+// Botoes de icone da barra superior (menu, notificacoes, ajuda): 34px com borda fina.
+.painel__botao-menu,
+.painel__icone-acao {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--border);
     border-radius: 8px;
-    background: transparent;
-    color: #475569;
+    background: var(--surface);
+    color: var(--muted);
 }
 
-.painel__botao-menu:hover {
-    background-color: #f1f5f9;
+.painel__botao-menu .icone,
+.painel__icone-acao .icone {
+    width: 16px;
+    height: 16px;
+}
+
+.painel__botao-menu:hover,
+.painel__icone-acao:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
 }
 
 .painel__busca {
     position: relative;
     flex-grow: 1;
-    max-width: 440px;
+    max-width: 420px;
 }
 
 .painel__busca-icone {
@@ -200,27 +214,33 @@
     top: 50%;
     transform: translateY(-50%);
     display: inline-flex;
-    color: #94a3b8;
+    color: var(--faint);
+    pointer-events: none;
 }
 
 .painel__busca-icone .icone {
-    width: 18px;
-    height: 18px;
+    width: 15px;
+    height: 15px;
 }
 
 .painel__busca-campo {
     width: 100%;
-    padding: 8px 16px 8px 38px;
-    border: 1px solid var(--painel-borda);
-    border-radius: 999px;
-    background-color: #f8fafc;
-    font-size: 0.85rem;
+    height: 36px;
+    padding: 0 12px 0 34px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background-color: var(--app-bg);
+    color: var(--text);
+    font-size: 13.5px;
+}
+
+.painel__busca-campo::placeholder {
+    color: var(--faint);
 }
 
 .painel__busca-campo:focus {
     outline: none;
-    border-color: #93c5fd;
-    background-color: #fff;
+    border-color: var(--border-strong);
 }
 
 .painel__topo-acoes {
@@ -230,61 +250,54 @@
     gap: 8px;
 }
 
-.painel__icone-acao {
-    display: inline-flex;
-    padding: 8px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: #475569;
-}
-
-.painel__icone-acao:hover {
-    background-color: #f1f5f9;
-}
-
 .painel__usuario {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 4px 6px 4px 4px;
+    gap: 9px;
+    padding: 4px 6px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     background: transparent;
+    color: var(--faint);
 }
 
 .painel__usuario:hover {
-    background-color: #f1f5f9;
+    background-color: var(--row-hover);
+}
+
+.painel__usuario > .icone {
+    width: 14px;
+    height: 14px;
 }
 
 .painel__usuario-avatar {
-    width: 36px;
-    height: 36px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
     border-radius: 50%;
-    background-color: #334155;
+    background-color: #2B3444;
     color: #fff;
     font-weight: 600;
-    font-size: 0.85rem;
+    font-size: 12px;
 }
 
 .painel__usuario-info {
     display: flex;
     flex-direction: column;
-    line-height: 1.15;
+    line-height: 1.1;
     text-align: left;
 }
 
 .painel__usuario-info strong {
-    font-size: 0.82rem;
-    color: #1e293b;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
 }
 
 .painel__usuario-info small {
-    font-size: 0.72rem;
-    color: #64748b;
+    font-size: 11px;
+    color: var(--faint);
 }
 
 .painel__conteudo {
