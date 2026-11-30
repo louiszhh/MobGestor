@@ -341,15 +341,20 @@
 .badge-situacao--sem_estoque { background: var(--bad-bg); color: var(--bad-text); }
 .badge-situacao--sem_estoque::before { background: var(--bad-dot); }
 
-// Acoes da linha: icones sem borda; excluir fica vermelho no hover.
+// Acoes da linha: icones sem borda; excluir fica vermelho no hover. Botoes de
+// texto (.btn, ex. "Abrir custos") ficam fora dessas regras e nao quebram linha.
 .tabela-acoes {
     display: flex;
     justify-content: flex-end;
     gap: 4px;
 }
 
-.tabela-acoes a,
-.tabela-acoes button {
+.tabela-acoes .btn {
+    white-space: nowrap;
+}
+
+.tabela-acoes a:not(.btn),
+.tabela-acoes button:not(.btn) {
     width: 30px;
     height: 30px;
     display: grid;
@@ -367,12 +372,12 @@
     height: 15px;
 }
 
-.tabela-acoes a:hover {
+.tabela-acoes a:not(.btn):hover {
     background: var(--row-hover);
     color: var(--text);
 }
 
-.tabela-acoes button:hover {
+.tabela-acoes button:not(.btn):hover {
     background: var(--bad-bg);
     color: var(--bad-text);
 }
