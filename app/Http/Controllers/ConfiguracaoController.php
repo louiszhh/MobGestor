@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Configuracao;
+use App\Support\LimitesValidacao;
 use Illuminate\Http\Request;
 
 // Configurações gerais do sistema. Por ora, apenas o valor da hora de trabalho,
@@ -19,7 +20,7 @@ class ConfiguracaoController extends Controller
     public function update(Request $request)
     {
         $dados = $request->validate([
-            'valor_hora' => ['required', 'numeric', 'min:0'],
+            'valor_hora' => ['required', ...LimitesValidacao::valor(LimitesValidacao::VALOR_HORA)],
         ]);
 
         Configuracao::definir('valor_hora', number_format((float) $dados['valor_hora'], 2, '.', ''));

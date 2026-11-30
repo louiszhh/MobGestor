@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Cliente;
 use App\Models\Material;
 use App\Models\Projeto;
+use App\Support\LimitesValidacao;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -14,8 +15,13 @@ class ProjetoController extends Controller
 {
     public function index(Request $request)
     {
-        $busca = $request->query('busca');
-        $status = $request->query('status');
+        $filtros = $request->validate([
+            'busca' => ['nullable', 'string', 'max:'.LimitesValidacao::TEXTO],
+            'status' => ['nullable', 'string', Rule::in(array_keys(Projeto::STATUS))],
+        ]);
+
+        $busca = $filtros['busca'] ?? null;
+        $status = $filtros['status'] ?? null;
 
         $projetos = Projeto::query()
             ->with('cliente')
@@ -106,14 +112,14 @@ class ProjetoController extends Controller
     private function dadosValidados(Request $request): array
     {
         return $request->validate([
-            'cliente_id' => ['required', 'exists:clientes,id'],
-            'nome' => ['required', 'string', 'max:255'],
-            'tipo_imovel' => ['required', Rule::in(Projeto::TIPOS_IMOVEL)],
-            'status' => ['required', Rule::in(array_keys(Projeto::STATUS))],
-            'data_inicio' => ['nullable', 'date'],
-            'previsao_entrega' => ['nullable', 'date', 'after_or_equal:data_inicio'],
-            'descricao' => ['nullable', 'string', 'max:1000'],
-            'valor_orcamento' => ['nullable', 'numeric', 'min:0'],
+            'cliente_id' => ['bail', 'required', 'integer', 'exists:clientes,id'],
+            'nome' => ['required', 'string', 'max:'.LimitesValidacao::TEXTO],
+            'tipo_imovel' => ['required', 'string', Rule::in(Projeto::TIPOS_IMOVEL)],
+            'status' => ['required', 'string', Rule::in(array_keys(Projeto::STATUS))],
+            'data_inicio' => ['nullable', ...LimitesValidacao::data()],
+            'previsao_entrega' => ['nullable', ...LimitesValidacao::data(), 'after_or_equal:data_inicio'],
+            'descricao' => ['nullable', 'string', 'max:'.LimitesValidacao::TEXTO_LONGO],
+            'valor_orcamento' => ['nullable', ...LimitesValidacao::valor(LimitesValidacao::VALOR_ORCAMENTO)],
         ]);
     }
 

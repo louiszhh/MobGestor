@@ -4,24 +4,25 @@ namespace App\Http\Controllers;
 
 use App\Models\Material;
 use App\Rules\QuantidadeCompativelComUnidade;
+use App\Support\LimitesValidacao;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class MaterialController extends Controller
 {
-    // Teto para estoque_atual e estoque_minimo, evita estouro da coluna decimal(12,3)
-    // do Postgres (limite real e 999.999.999,999) e telas quebrando com valores
-    // absurdos (ver item 5 da revisao do Sprint 1).
-    private const QUANTIDADE_MAXIMA = 999999;
-
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
-        $categoria = $request->query('categoria');
-        $busca = $request->query('busca');
+        $filtros = $request->validate([
+            'categoria' => ['nullable', 'string', Rule::in(Material::CATEGORIAS)],
+            'busca' => ['nullable', 'string', 'max:'.LimitesValidacao::TEXTO],
+        ]);
+
+        $categoria = $filtros['categoria'] ?? null;
+        $busca = $filtros['busca'] ?? null;
 
         $materiais = Material::query()
             ->daCategoria($categoria)
@@ -49,7 +50,9 @@ class MaterialController extends Controller
             'unidades' => Material::UNIDADES,
             // RF15: chegando de um codigo lido/digitado que nao foi encontrado,
             // pre-preenche o campo pra nao precisar digitar de novo.
-            'codigoInicial' => $request->query('codigo'),
+            'codigoInicial' => is_string($request->query('codigo'))
+                ? mb_substr($request->query('codigo'), 0, LimitesValidacao::TEXTO)
+                : null,
         ]);
     }
 
@@ -112,26 +115,27 @@ class MaterialController extends Controller
     private function dadosValidados(Request $request, ?Material $material = null): array
     {
         $unidade = $request->input('unidade');
+        $texto = 'max:'.LimitesValidacao::TEXTO;
 
         return $request->validate([
-            'nome' => ['required', 'string', 'max:255'],
-            'categoria' => ['required', Rule::in(Material::CATEGORIAS)],
-            'especificacao' => ['nullable', 'string', 'max:255'],
+            'nome' => ['required', 'string', $texto],
+            'categoria' => ['required', 'string', Rule::in(Material::CATEGORIAS)],
+            'especificacao' => ['nullable', 'string', $texto],
             'codigo' => [
-                'nullable', 'string', 'max:255',
+                'nullable', 'string', $texto,
                 Rule::unique('materiais', 'codigo')->ignore($material),
             ],
-            'unidade' => ['required', Rule::in(Material::UNIDADES)],
+            'unidade' => ['required', 'string', Rule::in(Material::UNIDADES)],
             'estoque_atual' => [
-                'required', 'numeric', 'min:0', 'max:'.self::QUANTIDADE_MAXIMA,
-                new QuantidadeCompativelComUnidade($unidade),
+                'required', 'min:0', ...LimitesValidacao::quantidade(),
+                new QuantidadeCompativelComUnidade(is_string($unidade) ? $unidade : null),
             ],
             'estoque_minimo' => [
-                'required', 'numeric', 'min:0', 'max:'.self::QUANTIDADE_MAXIMA,
-                new QuantidadeCompativelComUnidade($unidade),
+                'required', 'min:0', ...LimitesValidacao::quantidade(),
+                new QuantidadeCompativelComUnidade(is_string($unidade) ? $unidade : null),
             ],
-            'custo_unitario' => ['required', 'numeric', 'min:0'],
-            'localizacao' => ['nullable', 'string', 'max:255'],
+            'custo_unitario' => ['required', ...LimitesValidacao::valor()],
+            'localizacao' => ['nullable', 'string', $texto],
         ]);
     }
 

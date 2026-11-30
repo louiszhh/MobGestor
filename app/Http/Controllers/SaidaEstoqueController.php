@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Material;
 use App\Rules\QuantidadeCompativelComUnidade;
 use App\Services\MovimentacaoDeEstoque;
+use App\Support\LimitesValidacao;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -21,14 +22,14 @@ class SaidaEstoqueController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'material_id' => ['required', 'exists:materiais,id'],
+            'material_id' => ['bail', 'required', 'integer', 'exists:materiais,id'],
         ]);
 
         $material = Material::findOrFail($request->input('material_id'));
 
         $dados = $request->validate([
             'quantidade' => [
-                'required', 'numeric', 'min:0.001',
+                'required', 'min:0.001', ...LimitesValidacao::quantidade(),
                 new QuantidadeCompativelComUnidade($material->unidade),
             ],
         ]);

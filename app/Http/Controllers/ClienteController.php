@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cliente;
+use App\Support\LimitesValidacao;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -11,8 +12,13 @@ class ClienteController extends Controller
 {
     public function index(Request $request)
     {
-        $busca = $request->query('busca');
-        $tipo = $request->query('tipo');
+        $filtros = $request->validate([
+            'busca' => ['nullable', 'string', 'max:'.LimitesValidacao::TEXTO],
+            'tipo' => ['nullable', 'string', Rule::in(array_keys(Cliente::TIPOS))],
+        ]);
+
+        $busca = $filtros['busca'] ?? null;
+        $tipo = $filtros['tipo'] ?? null;
 
         $clientes = Cliente::query()
             ->when($busca, fn ($q) => $q->where('nome', 'ilike', '%'.$busca.'%'))
@@ -72,12 +78,14 @@ class ClienteController extends Controller
 
     private function dadosValidados(Request $request): array
     {
+        $texto = 'max:'.LimitesValidacao::TEXTO;
+
         return $request->validate([
-            'nome' => ['required', 'string', 'max:255'],
-            'telefone' => ['nullable', 'string', 'max:30'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'tipo' => ['required', Rule::in(array_keys(Cliente::TIPOS))],
-            'cidade' => ['nullable', 'string', 'max:255'],
+            'nome' => ['required', 'string', $texto],
+            'telefone' => ['nullable', 'string', 'max:'.LimitesValidacao::TELEFONE],
+            'email' => ['nullable', 'string', 'email:rfc', $texto],
+            'tipo' => ['required', 'string', Rule::in(array_keys(Cliente::TIPOS))],
+            'cidade' => ['nullable', 'string', $texto],
         ]);
     }
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Configuracao;
 use App\Models\Funcionario;
 use App\Models\HoraExtra;
+use App\Support\LimitesValidacao;
 use Illuminate\Http\Request;
 
 // Registro de horas extras mensais (RF26) com cálculo automático do valor (RF27).
@@ -12,7 +13,9 @@ class HoraExtraController extends Controller
 {
     public function index(Request $request)
     {
-        $funcionarioId = $request->query('funcionario_id');
+        $funcionarioId = $request->validate([
+            'funcionario_id' => ['nullable', 'integer'],
+        ])['funcionario_id'] ?? null;
 
         $horasExtras = HoraExtra::query()
             ->with('funcionario')
@@ -35,9 +38,9 @@ class HoraExtraController extends Controller
     public function store(Request $request)
     {
         $dados = $request->validate([
-            'funcionario_id' => ['required', 'exists:funcionarios,id'],
-            'data' => ['required', 'date'],
-            'quantidade_horas' => ['required', 'numeric', 'min:0.25', 'max:744'],
+            'funcionario_id' => ['bail', 'required', 'integer', 'exists:funcionarios,id'],
+            'data' => ['required', ...LimitesValidacao::data()],
+            'quantidade_horas' => ['required', 'numeric', 'min:0.25', 'max:744', 'decimal:0,2'],
         ]);
 
         // RF27: valor calculado na gravação, a partir do valor da hora vigente.

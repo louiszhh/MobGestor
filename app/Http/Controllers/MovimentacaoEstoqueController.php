@@ -11,7 +11,9 @@ class MovimentacaoEstoqueController extends Controller
 {
     public function index(Request $request)
     {
-        $materialId = $request->query('material_id');
+        $materialId = $request->validate([
+            'material_id' => ['nullable', 'integer'],
+        ])['material_id'] ?? null;
 
         $movimentacoes = MovimentacaoEstoque::with(['material', 'usuario'])
             ->when($materialId, fn ($q) => $q->where('material_id', $materialId))

@@ -6,6 +6,7 @@ use App\Models\Despesa;
 use App\Models\Funcionario;
 use App\Models\HoraTrabalhada;
 use App\Models\Projeto;
+use App\Support\LimitesValidacao;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -38,9 +39,9 @@ class CustoController extends Controller
     public function storeHora(Request $request, Projeto $projeto)
     {
         $dados = $request->validate([
-            'funcionario_id' => ['required', 'exists:funcionarios,id'],
-            'data' => ['required', 'date'],
-            'quantidade_horas' => ['required', 'numeric', 'min:0.25', 'max:24'],
+            'funcionario_id' => ['bail', 'required', 'integer', 'exists:funcionarios,id'],
+            'data' => ['required', ...LimitesValidacao::data()],
+            'quantidade_horas' => ['required', 'numeric', 'min:0.25', 'max:24', 'decimal:0,2'],
         ]);
 
         $projeto->horasTrabalhadas()->create($dados);
@@ -60,9 +61,9 @@ class CustoController extends Controller
     public function storeDespesa(Request $request, Projeto $projeto)
     {
         $dados = $request->validate([
-            'tipo' => ['required', Rule::in(array_keys(Despesa::TIPOS))],
-            'descricao' => ['nullable', 'string', 'max:255'],
-            'valor' => ['required', 'numeric', 'min:0'],
+            'tipo' => ['required', 'string', Rule::in(array_keys(Despesa::TIPOS))],
+            'descricao' => ['nullable', 'string', 'max:'.LimitesValidacao::TEXTO],
+            'valor' => ['required', ...LimitesValidacao::valor()],
         ]);
 
         $projeto->despesas()->create($dados);

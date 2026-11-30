@@ -7,6 +7,7 @@ use App\Models\ItemChecklist;
 use App\Models\Material;
 use App\Models\Projeto;
 use App\Services\MovimentacaoDeEstoque;
+use App\Support\LimitesValidacao;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -57,16 +58,16 @@ class ChecklistController extends Controller
     public function storeItem(Request $request, Projeto $projeto)
     {
         $dados = $request->validate([
-            'descricao' => ['required', 'string', 'max:255'],
+            'descricao' => ['required', 'string', 'max:'.LimitesValidacao::TEXTO],
             'ambiente_id' => [
-                'nullable',
+                'bail', 'nullable', 'integer',
                 Rule::exists('ambientes', 'id')->where('projeto_id', $projeto->id),
             ],
             'material_id' => [
-                'nullable',
+                'bail', 'nullable', 'integer',
                 Rule::exists('projeto_material', 'material_id')->where('projeto_id', $projeto->id),
             ],
-            'quantidade_total' => ['nullable', 'numeric', 'min:0.001'],
+            'quantidade_total' => ['nullable', 'min:0.001', ...LimitesValidacao::quantidade()],
         ]);
 
         $projeto->itensChecklist()->create([
@@ -98,7 +99,7 @@ class ChecklistController extends Controller
         }
 
         $dados = $request->validate([
-            'quantidade_concluida' => ['nullable', 'numeric', 'min:0'],
+            'quantidade_concluida' => ['nullable', 'min:0', ...LimitesValidacao::quantidade()],
             'concluido' => ['nullable', 'boolean'],
         ]);
 

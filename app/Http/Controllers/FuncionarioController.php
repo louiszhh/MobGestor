@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Funcionario;
 use App\Models\User;
+use App\Support\LimitesValidacao;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -12,7 +13,9 @@ class FuncionarioController extends Controller
 {
     public function index(Request $request)
     {
-        $busca = $request->query('busca');
+        $busca = $request->validate([
+            'busca' => ['nullable', 'string', 'max:'.LimitesValidacao::TEXTO],
+        ])['busca'] ?? null;
 
         $funcionarios = Funcionario::query()
             ->with('user')
@@ -75,13 +78,14 @@ class FuncionarioController extends Controller
     private function dadosValidados(Request $request, ?Funcionario $funcionario = null): array
     {
         return $request->validate([
-            'nome' => ['required', 'string', 'max:255'],
-            'funcao' => ['required', 'string', 'max:255'],
-            // Foto opcional por URL; upload de arquivo fica para depois.
-            'foto_url' => ['nullable', 'url', 'max:500'],
+            'nome' => ['required', 'string', 'max:'.LimitesValidacao::TEXTO],
+            'funcao' => ['required', 'string', 'max:'.LimitesValidacao::TEXTO],
+            // Foto opcional por URL; upload de arquivo fica para depois. So http(s),
+            // porque o valor vai para o src de uma imagem.
+            'foto_url' => ['nullable', 'string', 'url:http,https', 'max:'.LimitesValidacao::TEXTO],
             // Um usuário só pode estar vinculado a um funcionário.
             'user_id' => [
-                'nullable',
+                'bail', 'nullable', 'integer',
                 Rule::exists('users', 'id'),
                 Rule::unique('funcionarios', 'user_id')->ignore($funcionario),
             ],

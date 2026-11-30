@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Ambiente;
 use App\Models\Projeto;
+use App\Support\LimitesValidacao;
 use Illuminate\Http\Request;
 
 // Ambientes de um projeto (RF20). Sempre operados no contexto de um projeto,
@@ -38,8 +39,8 @@ class AmbienteController extends Controller
     private function dadosValidados(Request $request): array
     {
         return $request->validate([
-            'nome' => ['required', 'string', 'max:255'],
-            'descricao' => ['nullable', 'string', 'max:255'],
+            'nome' => ['required', 'string', 'max:'.LimitesValidacao::TEXTO],
+            'descricao' => ['nullable', 'string', 'max:'.LimitesValidacao::TEXTO],
         ]);
     }
 }

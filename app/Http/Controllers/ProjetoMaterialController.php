@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Material;
 use App\Models\Projeto;
 use App\Support\CalculadoraFitaBorda;
+use App\Support\LimitesValidacao;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -18,16 +19,16 @@ class ProjetoMaterialController extends Controller
     public function store(Request $request, Projeto $projeto)
     {
         $dados = $request->validate([
-            'material_id' => ['required', 'exists:materiais,id'],
+            'material_id' => ['bail', 'required', 'integer', 'exists:materiais,id'],
             // Opcional: material sem ambiente vale para o projeto inteiro.
-            'ambiente_id' => ['nullable', Rule::exists('ambientes', 'id')->where('projeto_id', $projeto->id)],
-            'quantidade_prevista' => ['nullable', 'numeric', 'min:0.001'],
-            // Campos opcionais da calculadora de fita de borda.
-            'fita_comprimento' => ['nullable', 'numeric', 'min:0'],
-            'fita_largura' => ['nullable', 'numeric', 'min:0'],
+            'ambiente_id' => ['bail', 'nullable', 'integer', Rule::exists('ambientes', 'id')->where('projeto_id', $projeto->id)],
+            'quantidade_prevista' => ['nullable', 'min:0.001', ...LimitesValidacao::quantidade()],
+            // Campos opcionais da calculadora de fita de borda, dimensoes em metros.
+            'fita_comprimento' => ['nullable', 'numeric', 'min:0', 'max:'.LimitesValidacao::DIMENSAO_PECA, 'decimal:0,3'],
+            'fita_largura' => ['nullable', 'numeric', 'min:0', 'max:'.LimitesValidacao::DIMENSAO_PECA, 'decimal:0,3'],
             'fita_lados_compridos' => ['nullable', 'integer', 'min:0', 'max:2'],
             'fita_lados_curtos' => ['nullable', 'integer', 'min:0', 'max:2'],
-            'fita_pecas' => ['nullable', 'integer', 'min:1'],
+            'fita_pecas' => ['nullable', 'integer', 'min:1', 'max:'.LimitesValidacao::PECAS_IGUAIS],
         ]);
 
         $ambienteId = ($dados['ambiente_id'] ?? null) !== null ? (int) $dados['ambiente_id'] : null;
