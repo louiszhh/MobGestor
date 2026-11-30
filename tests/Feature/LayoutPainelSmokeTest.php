@@ -24,4 +24,14 @@ class LayoutPainelSmokeTest extends TestCase
         $resposta->assertSee('Fernando');
         $resposta->assertSee('Administrador');
     }
+
+    public function test_layout_traz_botao_de_tema_e_aplica_tema_antes_do_css(): void
+    {
+        $resposta = $this->actingAs(User::factory()->create())->get('/home');
+
+        $resposta->assertOk();
+        $resposta->assertSee('id="alterna-tema"', false);
+        // O script do tema inicial precisa vir antes do CSS para nao piscar.
+        $resposta->assertSeeInOrder(["localStorage.getItem('mg-tema')", 'assets/app-'], false);
+    }
 }

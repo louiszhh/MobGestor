@@ -202,6 +202,20 @@
     border-color: var(--border-strong);
 }
 
+.tema-icone-lua,
+.tema-icone-sol {
+    display: inline-flex;
+}
+
+.tema-icone-sol,
+[data-bs-theme="dark"] .tema-icone-lua {
+    display: none;
+}
+
+[data-bs-theme="dark"] .tema-icone-sol {
+    display: inline-flex;
+}
+
 .painel__busca {
     position: relative;
     flex-grow: 1;

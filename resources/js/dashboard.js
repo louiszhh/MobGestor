@@ -199,6 +199,28 @@ function graficoCustos(canvas, dados, cores) {
     });
 }
 
+let graficos = [];
+
+// Desenha (ou redesenha) os graficos com as cores do tema atual.
+function desenhar(dados) {
+    graficos.forEach((grafico) => grafico.destroy());
+    graficos = [];
+
+    const cores = tema();
+    Chart.defaults.font.family = cores.fonte;
+    Chart.defaults.color = cores.fraco;
+
+    const canvasFaturamento = document.getElementById('grafico-faturamento');
+    if (canvasFaturamento && dados.faturamento) {
+        graficos.push(graficoFaturamento(canvasFaturamento, dados.faturamento, cores));
+    }
+
+    const canvasCustos = document.getElementById('grafico-custos');
+    if (canvasCustos && dados.custos) {
+        graficos.push(graficoCustos(canvasCustos, dados.custos, cores));
+    }
+}
+
 function iniciar() {
     const fonteDados = document.getElementById('dados-graficos');
 
@@ -213,19 +235,11 @@ function iniciar() {
         return;
     }
 
-    const cores = tema();
-    Chart.defaults.font.family = cores.fonte;
-    Chart.defaults.color = cores.fraco;
+    desenhar(dados);
 
-    const canvasFaturamento = document.getElementById('grafico-faturamento');
-    if (canvasFaturamento && dados.faturamento) {
-        graficoFaturamento(canvasFaturamento, dados.faturamento, cores);
-    }
-
-    const canvasCustos = document.getElementById('grafico-custos');
-    if (canvasCustos && dados.custos) {
-        graficoCustos(canvasCustos, dados.custos, cores);
-    }
+    // O canvas nao acompanha o CSS sozinho: ao trocar o tema (resources/js/tema.js),
+    // redesenha com as cores novas.
+    document.addEventListener('mg:tema-alterado', () => desenhar(dados));
 }
 
 document.addEventListener('DOMContentLoaded', iniciar);
