@@ -33,6 +33,20 @@
 
     // Fundo da barra de nivel de estoque.
     --track: #EDEFF3;
+
+    --ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+}
+
+// Colunas e valores numericos: fonte mono com algarismos de largura fixa,
+// para os numeros alinharem verticalmente nas tabelas.
+.mono {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
 }
 
 // Os "dot" de status nao mudam no escuro, como no prototipo.

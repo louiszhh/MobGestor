@@ -2,6 +2,8 @@
 $body-bg: #f8fafc;
 
 // Typography
-$font-family-sans-serif: 'Poppins', sans-serif;
+// Pilhas definidas em _tokens.scss (--ui e --mono), com fallback de sistema.
+$font-family-sans-serif: var(--ui);
+$font-family-monospace: var(--mono);
 $font-size-base: 0.9rem;
 $line-height-base: 1.6;
