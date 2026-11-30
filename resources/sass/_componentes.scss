@@ -23,6 +23,82 @@
     font-size: 13.5px;
 }
 
+// Botoes: 36px, fonte 13px, icone de 15px ao lado do texto. min-height em vez
+// de height para nao cortar texto que quebre linha em tela estreita.
+.btn {
+    --bs-btn-padding-x: 13px;
+    --bs-btn-padding-y: 0;
+    --bs-btn-font-size: 13px;
+    --bs-btn-font-weight: 500;
+    --bs-btn-border-radius: 8px;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+
+.btn .icone {
+    width: 15px;
+    height: 15px;
+}
+
+.btn-sm {
+    --bs-btn-padding-x: 10px;
+    --bs-btn-font-size: 12.5px;
+    --bs-btn-border-radius: 7px;
+    min-height: 30px;
+}
+
+.btn-sm .icone {
+    width: 14px;
+    height: 14px;
+}
+
+// Primario no accent do tema (no escuro o accent fica mais claro).
+.btn-primary {
+    --bs-btn-bg: var(--accent);
+    --bs-btn-border-color: var(--accent);
+    --bs-btn-hover-bg: var(--accent);
+    --bs-btn-hover-border-color: var(--accent);
+    --bs-btn-active-bg: var(--accent);
+    --bs-btn-active-border-color: var(--accent);
+    --bs-btn-disabled-bg: var(--accent);
+    --bs-btn-disabled-border-color: var(--accent);
+}
+
+.btn-primary:hover {
+    filter: brightness(1.05);
+}
+
+// Secundario: superficie com borda forte.
+.btn-outline-secondary {
+    --bs-btn-color: var(--text);
+    --bs-btn-bg: var(--surface);
+    --bs-btn-border-color: var(--border-strong);
+    --bs-btn-hover-color: var(--text);
+    --bs-btn-hover-bg: var(--row-hover);
+    --bs-btn-hover-border-color: var(--border-strong);
+    --bs-btn-active-color: var(--text);
+    --bs-btn-active-bg: var(--row-hover);
+    --bs-btn-active-border-color: var(--border-strong);
+    --bs-btn-disabled-color: var(--faint);
+    --bs-btn-disabled-bg: var(--surface);
+    --bs-btn-disabled-border-color: var(--border);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--accent);
+    --bs-btn-bg: var(--surface);
+    --bs-btn-border-color: var(--accent);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--accent);
+    --bs-btn-hover-border-color: var(--accent);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--accent);
+    --bs-btn-active-border-color: var(--accent);
+}
+
 // Superficie padrao: borda fina, sem sombra.
 .cartao,
 .card {
