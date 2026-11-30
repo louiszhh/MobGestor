@@ -18,9 +18,11 @@
         const selectMaterial = document.getElementById('material_id');
         const mensagem = document.getElementById('mensagem-busca-codigo');
 
+        // Mensagem montada com textContent, nunca innerHTML: o nome do material
+        // e o codigo lido vem do usuario e nao podem ser interpretados como HTML.
         campoCodigo.addEventListener('input', function () {
             const valor = this.value.trim();
-            mensagem.innerHTML = '';
+            mensagem.replaceChildren();
 
             if (!valor) {
                 return;
@@ -31,10 +33,16 @@
             if (opcao) {
                 selectMaterial.value = opcao.value;
                 selectMaterial.dispatchEvent(new Event('change'));
-                mensagem.innerHTML = '<span class="text-success">Material selecionado: ' + opcao.textContent.trim() + '</span>';
+
+                const confirmacao = document.createElement('span');
+                confirmacao.className = 'text-success';
+                confirmacao.textContent = 'Material selecionado: ' + opcao.textContent.trim();
+                mensagem.append(confirmacao);
             } else {
-                const link = urlNovoMaterial + '?codigo=' + encodeURIComponent(valor);
-                mensagem.innerHTML = 'Nenhum material com esse código. <a href="' + link + '">Cadastrar novo material com esse código</a>.';
+                const link = document.createElement('a');
+                link.href = urlNovoMaterial + '?codigo=' + encodeURIComponent(valor);
+                link.textContent = 'Cadastrar novo material com esse código';
+                mensagem.append('Nenhum material com esse código. ', link, '.');
             }
         });
     })();
