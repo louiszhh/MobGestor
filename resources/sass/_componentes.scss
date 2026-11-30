@@ -169,6 +169,10 @@
     overflow-wrap: anywhere;
 }
 
+.cartao-indicador__valor--moeda {
+    font-size: 22px;
+}
+
 .cartao-indicador__rotulo {
     grid-area: rotulo;
     min-width: 0;
@@ -510,6 +514,177 @@
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 16px;
+}
+
+// Grafico de linha mais largo que o donut ao lado, como no prototipo.
+.painel-detalhe--graficos {
+    grid-template-columns: 1.55fr 1fr;
+    gap: 14px;
+}
+
+@media (max-width: 960px) {
+    .painel-detalhe--graficos { grid-template-columns: 1fr; }
+}
+
+// Cabecalho de card: titulo a esquerda, texto auxiliar (ou link) a direita.
+.cartao__cabecalho {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px 0;
+}
+
+.cartao__cabecalho h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.cartao__sub {
+    color: var(--faint);
+    font-size: 12px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+a.cartao__sub:hover {
+    color: var(--accent);
+}
+
+.grafico-linha {
+    padding: 10px 14px 16px;
+}
+
+// Donut com o total sobreposto ao centro e legenda abaixo.
+.grafico-rosca {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+}
+
+.grafico-rosca__area {
+    position: relative;
+    width: 168px;
+    height: 168px;
+}
+
+.grafico-rosca__centro {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.grafico-rosca__centro-rotulo {
+    color: var(--faint);
+    font-size: 11px;
+}
+
+.grafico-rosca__centro-valor {
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.legenda-grafico {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.legenda-grafico__item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+}
+
+.legenda-grafico__cor {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    border-radius: 3px;
+}
+
+.legenda-grafico__nome {
+    color: var(--muted);
+}
+
+.legenda-grafico__valor {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.legenda-grafico__percentual {
+    min-width: 34px;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 12px;
+    text-align: right;
+}
+
+// Lista compacta dentro de card (alertas de estoque, projetos recentes).
+.lista-mini {
+    display: flex;
+    flex-direction: column;
+}
+
+.lista-mini__item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 16px;
+    border-top: 1px solid var(--border);
+}
+
+.lista-mini__item:first-child {
+    border-top: 0;
+}
+
+.lista-mini .icone-miniatura {
+    width: 30px;
+    height: 30px;
+}
+
+.lista-mini .icone-miniatura .icone {
+    width: 15px;
+    height: 15px;
+}
+
+.lista-mini__texto {
+    min-width: 0;
+}
+
+.lista-mini__nome {
+    display: block;
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 550;
+    text-decoration: none;
+}
+
+a.lista-mini__nome:hover {
+    color: var(--accent);
+}
+
+.lista-mini__sub {
+    color: var(--faint);
+    font-size: 12px;
+}
+
+.lista-mini__fim {
+    margin-left: auto;
+    flex-shrink: 0;
 }
 
 .lista-dados {
