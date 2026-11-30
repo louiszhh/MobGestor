@@ -1,12 +1,9 @@
-// Estrutura visual do painel autenticado (sidebar escura + barra superior),
-// baseada no protótipo em docs/prototipo/ (telas 01, 02 e 08).
+// Estrutura visual do painel autenticado (sidebar + barra superior),
+// conforme docs/design/mobgestor_refresh.html.
 
 :root {
-    --painel-largura-sidebar: 244px;
+    --painel-largura-sidebar: 234px;
     --painel-altura-topo: 64px;
-    --painel-sidebar-bg: #0f172a;
-    --painel-sidebar-fg: #94a3b8;
-    --painel-sidebar-item-ativo: #1e293b;
     --painel-borda: var(--border);
 }
 
@@ -22,6 +19,8 @@
     background-color: var(--app-bg);
 }
 
+// Sidebar
+
 .painel__sidebar {
     width: var(--painel-largura-sidebar);
     flex-shrink: 0;
@@ -30,70 +29,80 @@
     position: sticky;
     top: 0;
     height: 100vh;
-    background-color: var(--painel-sidebar-bg);
-    color: var(--painel-sidebar-fg);
+    background-color: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    color: var(--muted);
     transition: margin-left 0.2s ease;
 }
 
 .painel__marca {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 18px 20px;
+    gap: 10px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+}
+
+.painel__marca-icone {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: var(--accent);
     color: #fff;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .painel__marca-icone .icone {
-    width: 26px;
-    height: 26px;
+    width: 17px;
+    height: 17px;
 }
 
 .painel__marca-texto {
     display: flex;
     flex-direction: column;
-    line-height: 1.2;
+    line-height: 1.25;
 }
 
 .painel__marca-texto strong {
-    font-size: 1.05rem;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
 }
 
 .painel__marca-texto small {
-    color: var(--painel-sidebar-fg);
-    font-size: 0.72rem;
+    color: var(--faint);
+    font-size: 11px;
+    font-weight: 500;
 }
 
 .painel__menu {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 12px;
+    padding: 10px 10px 18px;
     overflow-y: auto;
     flex-grow: 1;
 }
 
-// Cada grupo reune os itens de uma area do sistema. Do segundo grupo em diante
-// um divisor separa do anterior.
 .painel__menu-grupo {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-}
-
-.painel__menu-grupo + .painel__menu-grupo {
     margin-top: 14px;
-    padding-top: 14px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-// Titulo de secao: so separa visualmente, nao e clicavel, entao fica menor e
-// mais apagado que os links para nao competir com eles.
+.painel__menu-grupo:first-child {
+    margin-top: 4px;
+}
+
+// Titulo de secao: so separa visualmente, nao e clicavel.
 .painel__menu-titulo {
-    padding: 0 12px 6px;
-    color: #64748b;
-    font-size: 0.68rem;
-    font-weight: 500;
+    margin: 0 0 4px;
+    padding: 0 10px;
+    color: var(--faint);
+    font-size: 10.5px;
+    font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
@@ -101,40 +110,50 @@
 .painel__menu-item {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    border-left: 3px solid transparent;
-    color: var(--painel-sidebar-fg);
-    font-size: 0.85rem;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    color: var(--muted);
+    font-size: 13.5px;
     font-weight: 500;
     text-decoration: none;
 }
 
-.painel__menu-item:hover {
-    background-color: rgba(255, 255, 255, 0.05);
-    color: #fff;
+.painel__menu-item .icone {
+    width: 17px;
+    height: 17px;
 }
 
-.painel__menu-item--ativo {
-    background-color: var(--painel-sidebar-item-ativo);
-    border-left-color: #3b82f6;
-    color: #fff;
-    font-weight: 600;
+.painel__menu-icone {
+    display: inline-flex;
+}
+
+.painel__menu-item:hover {
+    background-color: var(--row-hover);
+    color: var(--text);
+}
+
+.painel__menu-item--ativo,
+.painel__menu-item--ativo:hover {
+    background-color: var(--accent-soft);
+    color: var(--accent);
 }
 
 .painel__sidebar-rodape {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 16px 20px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    font-size: 0.72rem;
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
 }
 
 .painel__versao {
-    color: #64748b;
+    color: var(--faint);
 }
+
+// Area de conteudo
 
 .painel__area {
     flex-grow: 1;
@@ -297,9 +316,5 @@
 
     .painel--menu-alternado .painel__sidebar {
         margin-left: 0;
-    }
-
-    .painel__conteudo {
-        padding: 20px 16px;
     }
 }
