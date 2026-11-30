@@ -3,29 +3,39 @@
 
 .pagina-cabecalho {
     display: flex;
-    align-items: flex-start;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 18px;
 }
 
 .pagina-cabecalho h1 {
     margin: 0;
-    font-size: 1.6rem;
-    font-weight: 600;
+    font-size: 24px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
 }
 
 .pagina-cabecalho p {
-    margin: 4px 0 0;
-    color: #64748b;
-    font-size: 0.9rem;
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 13.5px;
 }
 
-.cartao {
-    background-color: #fff;
-    border: 1px solid var(--painel-borda);
-    border-radius: 12px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+// Superficie padrao: borda fina, sem sombra.
+.cartao,
+.card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+.card {
+    --bs-card-bg: var(--surface);
+    --bs-card-border-color: var(--border);
+    --bs-card-cap-bg: var(--head-bg);
 }
 
 .cartoes-indicadores {
@@ -206,16 +216,16 @@
     margin: 0;
     padding: 16px;
     list-style: none;
-    background: #fff;
-    border: 1px solid var(--painel-borda);
-    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
 }
 
 .fluxo-passos__item {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #94a3b8;
+    color: var(--faint);
     font-size: 0.85rem;
     font-weight: 600;
 }
@@ -227,15 +237,15 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: #e2e8f0;
-    color: #64748b;
+    background: var(--track);
+    color: var(--muted);
     font-size: 0.78rem;
 }
 
-.fluxo-passos__item--ativo { color: #1e293b; }
-.fluxo-passos__item--ativo .fluxo-passos__numero { background: #2563eb; color: #fff; }
-.fluxo-passos__item--concluido { color: #16a34a; }
-.fluxo-passos__item--concluido .fluxo-passos__numero { background: #16a34a; color: #fff; }
+.fluxo-passos__item--ativo { color: var(--text); }
+.fluxo-passos__item--ativo .fluxo-passos__numero { background: var(--accent); color: #fff; }
+.fluxo-passos__item--concluido { color: var(--ok-text); }
+.fluxo-passos__item--concluido .fluxo-passos__numero { background: var(--ok-dot); color: #fff; }
 .fluxo-passos__item--concluido .fluxo-passos__numero .icone { width: 14px; height: 14px; }
 
 // Abas de navegacao dentro de uma pagina de detalhe (prototipo 05).
@@ -243,23 +253,23 @@
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
-    border-bottom: 1px solid var(--painel-borda);
+    border-bottom: 1px solid var(--border);
 }
 
 .abas__item {
     padding: 10px 16px;
-    color: #64748b;
+    color: var(--muted);
     font-size: 0.88rem;
     font-weight: 600;
     text-decoration: none;
     border-bottom: 2px solid transparent;
 }
 
-.abas__item:hover { color: #1e293b; }
+.abas__item:hover { color: var(--text); }
 
 .abas__item--ativo {
-    color: #2563eb;
-    border-bottom-color: #2563eb;
+    color: var(--accent);
+    border-bottom-color: var(--accent);
 }
 
 // Grade de dois cartoes lado a lado numa pagina de detalhe.
@@ -280,13 +290,13 @@
     justify-content: space-between;
     gap: 16px;
     padding-bottom: 8px;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid var(--border);
 }
 
 .lista-dados > div:last-child { border-bottom: 0; padding-bottom: 0; }
 
 .lista-dados dt {
-    color: #64748b;
+    color: var(--muted);
     font-weight: 600;
     font-size: 0.82rem;
 }
@@ -309,14 +319,14 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: #334155;
+    background: #2B3444;
     color: #fff;
     font-weight: 600;
     font-size: 0.78rem;
     object-fit: cover;
 }
 
-.avatar--img { background: #e2e8f0; }
+.avatar--img { background: var(--track); }
 
 // Barra de progresso do checklist e da lista de producao (prototipo 06).
 .barra-progresso {
@@ -324,7 +334,7 @@
     max-width: 160px;
     height: 6px;
     border-radius: 999px;
-    background: #e2e8f0;
+    background: var(--track);
     overflow: hidden;
 }
 
@@ -332,7 +342,7 @@
     display: block;
     height: 100%;
     border-radius: 999px;
-    background: #2563eb;
+    background: var(--accent);
 }
 
 @media (max-width: 767px) {
@@ -354,9 +364,9 @@
 .leitor-codigo-modal__conteudo {
     width: 100%;
     max-width: 420px;
-    background: #fff;
-    border-radius: 12px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
     overflow: hidden;
 }
 
@@ -366,13 +376,13 @@
     justify-content: space-between;
     padding: 14px 16px;
     font-weight: 600;
-    border-bottom: 1px solid var(--painel-borda);
+    border-bottom: 1px solid var(--border);
 }
 
 .leitor-codigo-modal__aviso {
     margin: 0;
     padding: 16px;
-    color: #b45309;
+    color: var(--warn-text);
     font-size: 0.85rem;
 }
 
